@@ -224,7 +224,7 @@
         banners.set(key, b);
       }
       used.add(b);
-      const t = 'Đã xử lý nội dung tiếp thị liên kết ' + g.hidden.length + '/' + g.total;
+      const t = 'Đã xử lý ' + g.hidden.length + ' nội dung tiếp thị liên kết';
       if (b._t.textContent !== t) b._t.textContent = t;
       const open = !!b.dataset.open;
       const lbl = open ? 'Ẩn lại' : 'Xem lại';
