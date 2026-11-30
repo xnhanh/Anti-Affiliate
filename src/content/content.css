@@ -83,3 +83,19 @@ div[role="article"]:hover:not(:has(div[role="article"]:hover)) > .aa-teach, .aa-
 .aa-bar.aa-slim { padding: 4px 10px; margin: 2px 0; border-radius: 99px; font-size: 12px; }
 .aa-bar.aa-slim .aa-icon { width: 20px; height: 20px; } .aa-bar.aa-slim .aa-icon svg { width: 12px; height: 12px; }
 .aa-bar.aa-slim .aa-btn { padding: 2px 10px; }
+
+.aa-modal-bg { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: rgba(0,0,0,.5); }
+.aa-modal {
+  width: min(540px, 94vw); max-height: 86vh; overflow: auto; padding: 18px; box-sizing: border-box;
+  background: var(--aa-card); color: var(--aa-text); border-radius: 14px; box-shadow: var(--aa-shadow);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.aa-modal h3 { margin: 0 0 4px; font-size: 17px; }
+.aa-modal .aa-sub { color: var(--aa-sub); font-size: 12.5px; word-break: break-word; }
+.aa-list { margin: 10px 0; max-height: 36vh; overflow: auto; border: 1px solid var(--aa-line); border-radius: 10px; }
+.aa-row, .aa-mode { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; cursor: pointer; }
+.aa-row + .aa-row { border-top: 1px solid var(--aa-line); }
+.aa-rowname { font-weight: 700; }
+.aa-modes { display: grid; gap: 2px; margin: 6px 0; }
+.aa-status { margin: 8px 0; display: grid; gap: 4px; }
+.aa-modal .aa-actions { justify-content: flex-end; margin-top: 10px; }

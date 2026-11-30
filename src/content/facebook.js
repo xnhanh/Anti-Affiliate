@@ -7,10 +7,15 @@
 
   const hashKey = (s) => String(AA.fingerprint(s).join(',') + '|' + s.length);
 
+  const info = new WeakMap();
+
   function ownNodes(article, selector) {
-    return Array.from(article.querySelectorAll(selector)).filter(
-      (n) => n.closest('[role="article"]') === article && !n.closest('.aa-ui')
-    );
+    const isArticle = article.matches('[role="article"]');
+    return Array.from(article.querySelectorAll(selector)).filter((n) => {
+      if (n.closest('.aa-ui')) return false;
+      const inner = n.closest('[role="article"]');
+      return isArticle ? inner === article : !(inner && article.contains(inner));
+    });
   }
 
   function readItem(article) {
@@ -19,13 +24,14 @@
     // Tác giả: liên kết đầu tiên trong tiêu đề, nếu không có thì liên kết hồ sơ đầu tiên.
     const a = ownNodes(article, 'h2 a[href], h3 a[href], h4 a[href], strong a[href]')[0];
     let authorId = '';
+    const authorName = a ? a.textContent.trim() : '';
     if (a) {
       try {
         const u = new URL(a.href);
         authorId = u.pathname === '/profile.php' ? 'id:' + u.searchParams.get('id') : u.pathname.split('/').filter(Boolean)[0] || '';
       } catch (e) { /* bỏ qua */ }
     }
-    return { text, links, authorId };
+    return { text, links, authorId, authorName };
   }
 
   function clearUi(article) {
@@ -163,7 +169,9 @@
     const key = hashKey(item.text) + '|' + item.links.length;
     if (article.dataset.aaKey === key) return;
     article.dataset.aaKey = key;
-    render(article, AA.analyze(item, rules, user, { sensitivity: settings.sensitivity }), item);
+    const res = AA.analyze(item, rules, user, { sensitivity: settings.sensitivity });
+    info.set(article, { item, res });
+    render(article, res, item);
   }
 
   // Gộp các bình luận spam liền nhau: chỉ dòng đầu hiện, ghi tổng số.
@@ -191,7 +199,28 @@
   function scan() {
     if (!rules || !settings.enabled) return;
     document.querySelectorAll('div[role="article"]').forEach(process);
+    scanLooseLinks();
     layoutRuns();
+  }
+
+  // Dự phòng: link affiliate nằm ngoài [role="article"] (cấu trúc bình luận Reels có thể khác).
+  function scanLooseLinks() {
+    document.querySelectorAll('a[href]').forEach((a) => {
+      if (a.dataset.aaSeen || a.closest('.aa-ui')) return;
+      a.dataset.aaSeen = '1';
+      const art = a.closest('[role="article"]');
+      if (art) return;
+      const p = AA.parseUrl(a.href);
+      if (!p) return;
+      const hit = (rules.affiliateDomains || []).some((d) => AA.hostMatches(p.host, d.host) && d.weight >= 40) ||
+        (rules.affiliateParams || []).some((k) => k in p.params);
+      if (!hit) return;
+      const box = a.closest('li, [aria-label*="luận"], [aria-label*="omment"]');
+      if (!box || box.dataset.aaLoose) return;
+      if (box.innerText.length > 800 || box.offsetHeight > 500) return;
+      box.dataset.aaLoose = '1';
+      process(box);
+    });
   }
 
   function schedule() {
@@ -200,11 +229,156 @@
   }
 
   function resetAll() {
-    document.querySelectorAll('div[role="article"]').forEach((a) => {
+    document.querySelectorAll('div[role="article"], [data-aa-loose]').forEach((a) => {
       delete a.dataset.aaKey; delete a.dataset.aaState; delete a.dataset.aaFlagged; clearUi(a);
     });
     scan();
   }
+
+
+  /* ---------- Dọn bằng tính năng của Facebook (luôn xem trước + xác nhận) ---------- */
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function flaggedItems() {
+    return Array.from(document.querySelectorAll('div[role="article"], [data-aa-loose]')).filter((a) => {
+      const i = info.get(a);
+      return i && i.res.action !== 'keep' && a.dataset.aaState !== 'shown';
+    }).map((a) => Object.assign({ article: a }, info.get(a)));
+  }
+
+  function hover(node) {
+    ['mouseenter', 'mouseover', 'mousemove'].forEach((t) => node.dispatchEvent(new MouseEvent(t, { bubbles: true })));
+  }
+
+  function findMoreButton(article) {
+    const btns = ownNodes(article, '[role="button"][aria-label], [aria-haspopup]');
+    const good = btns.filter((b) => {
+      const l = (b.getAttribute('aria-label') || '').toLowerCase();
+      return !/thích|trả lời|like|reply|phản hồi|chia sẻ|share/.test(l);
+    });
+    return good.find((b) => /(tuỳ|tùy|lựa) chọn|hành động|thêm|more|option|action/i.test(b.getAttribute('aria-label') || '')) ||
+      good.find((b) => b.getAttribute('aria-haspopup')) || null;
+  }
+
+  async function waitFor(fn, ms) {
+    const end = Date.now() + ms;
+    while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(150); }
+    return null;
+  }
+
+  // Mở menu ⋯ của bình luận rồi bấm mục có chữ khớp. Trả về 'ok' | lý do thất bại.
+  async function clickMenuItem(article, re) {
+    hover(article);
+    await sleep(250);
+    const more = findMoreButton(article);
+    if (!more) return 'Không tìm thấy nút ⋯ của Facebook';
+    more.click();
+    const item = await waitFor(() => Array.from(document.querySelectorAll('[role="menuitem"]'))
+      .find((m) => re.test((m.innerText || '').trim())), 2500);
+    if (!item) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      return 'Facebook không cho thao tác này với bình luận đó (ẩn bình luận chỉ dùng được trên bài của bạn)';
+    }
+    item.click();
+    return 'ok';
+  }
+
+  function openCleanup() {
+    if (document.querySelector('.aa-modal-bg')) return;
+    const items = flaggedItems();
+    const bg = el('div', 'aa-ui aa-modal-bg');
+    const box = el('div', 'aa-modal');
+    bg.append(box);
+    document.body.append(bg);
+    const close = () => { bg.remove(); resetAll(); };
+    bg.addEventListener('click', (e) => { if (e.target === bg && !box.dataset.running) close(); });
+
+    if (!items.length) {
+      box.append(el('h3', '', 'Không có nội dung spam nào để dọn'), el('p', 'aa-sub', 'Hãy cuộn để tải thêm bình luận rồi thử lại.'),
+        btn('Đóng', true, close));
+      return;
+    }
+
+    box.append(el('h3', '', 'Xem trước: ' + items.length + ' nội dung nghi là spam'));
+    box.append(el('p', 'aa-sub', 'Chưa có gì bị thay đổi. Bỏ chọn những mục bạn không muốn xử lý, chọn cách làm rồi bấm Bắt đầu.'));
+    const list = el('div', 'aa-list');
+    const rows = items.map((it) => {
+      const row = el('label', 'aa-row');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = true;
+      const txt = el('div', 'aa-rowtxt');
+      const name = el('div', 'aa-rowname', (it.item.authorName || 'Không rõ tên') + '  ·  ' + it.res.score + '/100');
+      const snip = el('div', 'aa-sub', (it.item.text || it.item.links.join(' ')).replace(/\s+/g, ' ').slice(0, 110));
+      const why = el('div', 'aa-sub', Array.from(new Set(it.res.reasons.map(chipText))).slice(0, 3).join(' · '));
+      txt.append(name, snip, why);
+      row.append(cb, txt);
+      list.append(row);
+      return { it, cb };
+    });
+    box.append(list);
+
+    const modes = el('div', 'aa-modes');
+    const mk = (val, label, note, checked) => {
+      const w = el('label', 'aa-mode');
+      const r = document.createElement('input');
+      r.type = 'radio'; r.name = 'aa-mode'; r.value = val; r.checked = checked;
+      const t = el('div');
+      t.append(el('div', 'aa-rowname', label), el('div', 'aa-sub', note));
+      w.append(r, t);
+      modes.append(w);
+      return r;
+    };
+    mk('hide', 'Ẩn bình luận (Facebook)', 'Dùng mục "Ẩn bình luận" trong menu ⋯. Chỉ hiệu lực với bài của bạn, hoàn tác được.', true);
+    mk('block', 'Chặn người đăng (Facebook)', 'Mở "Chặn …" cho từng người; bạn tự bấm xác nhận trong hộp thoại của Facebook.', false);
+    box.append(modes);
+
+    const actions = el('div', 'aa-actions');
+    const status = el('div', 'aa-status');
+    const go = btn('Bắt đầu', false, async () => {
+      const chosen = rows.filter((r) => r.cb.checked).map((r) => r.it);
+      if (!chosen.length) return;
+      const mode = box.querySelector('input[name="aa-mode"]:checked').value;
+      box.dataset.running = '1';
+      list.remove(); modes.remove(); go.remove(); cancel.remove();
+      const stop = { v: false };
+      const stopBtn = btn('Dừng', true, () => { stop.v = true; });
+      actions.append(stopBtn);
+      const log = (t) => status.append(el('div', 'aa-sub', t));
+      let targets = chosen;
+      if (mode === 'block') {
+        const seen = new Set();
+        targets = chosen.filter((c) => { const k = c.item.authorId || c.item.authorName; if (seen.has(k)) return false; seen.add(k); return true; });
+      }
+      let done = 0;
+      for (const t of targets) {
+        if (stop.v) break;
+        const who = t.item.authorName || 'người đăng';
+        t.article.dataset.aaState = 'shown'; clearUi(t.article);
+        t.article.scrollIntoView({ block: 'center' });
+        await sleep(400);
+        const r = await clickMenuItem(t.article, mode === 'hide' ? /^(ẩn bình luận|hide comment)/i : /^(chặn|block)\b/i);
+        if (r !== 'ok') { log('✗ ' + who + ': ' + r); continue; }
+        if (mode === 'hide') { done++; log('✓ Đã ẩn bình luận của ' + who); await sleep(1500); continue; }
+        log('Facebook đang hỏi xác nhận chặn ' + who + '. Hãy bấm xác nhận trong hộp thoại của Facebook, rồi bấm "Tiếp theo".');
+        await new Promise((res) => {
+          const nb = btn('Tiếp theo', false, () => { nb.remove(); sk.remove(); res(); });
+          const sk = btn('Dừng', true, () => { stop.v = true; nb.remove(); sk.remove(); res(); });
+          actions.prepend(nb, sk);
+        });
+        done++;
+      }
+      stopBtn.remove();
+      log('Xong: ' + done + '/' + targets.length + ' mục được xử lý.');
+      actions.append(btn('Đóng', false, close));
+    });
+    const cancel = btn('Huỷ', true, close);
+    actions.append(go, cancel);
+    box.append(status, actions);
+  }
+
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg && msg.type === 'aa-cleanup') openCleanup();
+  });
 
   document.addEventListener('click', (e) => {
     if (!e.target.closest || !e.target.closest('.aa-teach')) document.querySelectorAll('.aa-teach.aa-open').forEach((x) => x.classList.remove('aa-open'));

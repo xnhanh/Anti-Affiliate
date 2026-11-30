@@ -33,6 +33,11 @@ async function saveSettings() {
   await chrome.storage.local.set({ settings: { enabled: $('enabled').checked, sensitivity: $('sens').value } });
 }
 
+$('cleanup').onclick = async () => {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  try { await chrome.tabs.sendMessage(tab.id, { type: 'aa-cleanup' }); window.close(); }
+  catch (e) { $('cleanup').textContent = 'Hãy mở trang Facebook rồi thử lại'; }
+};
 $('enabled').onchange = saveSettings;
 $('sens').onchange = saveSettings;
 $('export').onclick = () => { $('json').value = JSON.stringify(user); };

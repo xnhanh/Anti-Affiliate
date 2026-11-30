@@ -12,3 +12,6 @@ Tiện ích Chrome/Edge (Manifest V3) làm mờ hoặc ẩn spam tiếp thị li
 
 ## Giấy phép
 GPL-3.0 (xem `LICENSE`). Danh sách luật sẽ dùng CC BY-SA 4.0 khi tách ra.
+
+## Dọn bằng Facebook (có xem trước)
+Popup → "Xem trước & dọn bằng Facebook": hiện danh sách nội dung nghi spam, bạn bỏ chọn/chọn rồi mới bắt đầu. Hai cách: **Ẩn bình luận** (dùng mục trong menu ⋯ của Facebook, chỉ hiệu lực trên bài của bạn) hoặc **Chặn người đăng** (mở sẵn "Chặn …", bạn tự bấm xác nhận trong hộp thoại Facebook). Không bao giờ chạy tự động.
