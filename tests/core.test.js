@@ -1,0 +1,88 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const N = require('../src/core/normalize');
+const S = require('../src/core/scorer');
+const L = require('../src/core/learn');
+const rules = require('../rules/default-rules.json');
+
+const act = (text, extra, user, sens) =>
+  S.analyze(Object.assign({ text }, extra || {}), rules, user, { sensitivity: sens || 'normal' });
+
+test('giải bọc link chuyển hướng Facebook', () => {
+  const p = N.parseUrl('https://l.facebook.com/l.php?u=' + encodeURIComponent('https://shope.ee/abc123') + '&h=x');
+  assert.equal(p.host, 'shope.ee');
+});
+
+test('spam rõ ràng bị ẩn', () => {
+  const r = act('Săn sale sập sàn! Link ở bình luận nha https://shope.ee/9abcXYZ');
+  assert.equal(r.action, 'hide');
+});
+
+test('link Shopee thường (không affiliate) được giữ', () => {
+  const r = act('Mình mới mua cái này ổn lắm https://shopee.vn/product/123/456');
+  assert.equal(r.action, 'keep');
+});
+
+test('link Shopee có tham số affiliate bị làm mờ trở lên', () => {
+  const r = act('Cái này hay https://shopee.vn/product/1/2?af_siteid=abc&af_click_lookback=7d');
+  assert.notEqual(r.action, 'keep');
+});
+
+test('review thật không bị ẩn dù có chữ khuyến mãi nhẹ', () => {
+  const r = act('Hôm nay đi siêu thị thấy đang freeship, mình mua thử thấy ổn.');
+  assert.equal(r.action, 'keep');
+});
+
+test('chống lách chữ sh0pee', () => {
+  const r = act('săn sale sh0pee ib mình để lấy mã giảm giá nhé');
+  assert.notEqual(r.action, 'keep');
+  assert.ok(r.reasons.some((x) => x.includes('lách chữ')));
+});
+
+test('zero-width và cyrillic không qua mặt', () => {
+  const r = act('ch​ốt đơn lazаda link ở bình luận');
+  assert.notEqual(r.action, 'keep');
+});
+
+test('tiktok.com/t/ được nhận, tiktok.com thường thì không', () => {
+  assert.ok(act('xem đi https://www.tiktok.com/t/ZSabc/', null, null, 'strong').score > 0);
+  assert.equal(act('video hay https://www.tiktok.com/@user/video/123').score, 0);
+});
+
+test('dạy là spam: tên miền lạ và nội dung tương tự bị bắt', () => {
+  const item = { text: 'Mua ngay combo mỹ phẩm giá sốc chỉ hôm nay tại https://muahang.example/xyz nhanh tay nhé' };
+  assert.equal(act(item.text).action, 'keep');
+  const u = L.learnSpam(S.emptyUser(), item, rules);
+  assert.ok(u.blockDomains.includes('muahang.example'));
+  assert.equal(act(item.text, null, u).action, 'hide');
+  // nội dung tương tự nhưng link khác vẫn bị bắt nhờ vân tay
+  const r = act('Mua ngay combo mỹ phẩm giá sốc chỉ hôm nay tại https://khac.example/q nhanh tay nhé', null, u);
+  assert.notEqual(r.action, 'keep');
+});
+
+test('dạy: không chặn nguyên cả sàn Shopee/Facebook', () => {
+  const u = L.learnSpam(S.emptyUser(), { text: 'xem https://shopee.vn/a và https://facebook.com/b' }, rules);
+  assert.deepEqual(u.blockDomains, []);
+});
+
+test('không phải spam ghi đè luật và gỡ chặn', () => {
+  const item = { text: 'Săn sale sập sàn! Link ở bình luận nha https://shope.ee/9abcXYZ' };
+  const u = L.learnNotSpam(S.emptyUser(), item);
+  assert.equal(act(item.text, null, u).action, 'keep');
+});
+
+test('chặn tác giả khi được yêu cầu', () => {
+  const u = L.learnSpam(S.emptyUser(), { text: 'a', authorId: 'u1' }, rules, { withAuthor: true });
+  assert.ok(act('bài bình thường', { authorId: 'u1' }, u, 'strong').score >= 50);
+});
+
+test('sanitize loại dữ liệu sai kiểu', () => {
+  const u = L.sanitize({ blockDomains: ['A.com', 5, {}], blockFingerprints: [[1, 2], ['x']], evil: 1 });
+  assert.deepEqual(u.blockDomains, ['a.com']);
+  assert.deepEqual(u.blockFingerprints, [[1, 2]]);
+});
+
+test('link chia sẻ chỉ chứa tên miền', () => {
+  const url = L.shareIssueUrl('o/r', ['x.example']);
+  assert.ok(url.includes('x.example') && !url.includes('authorId'));
+});

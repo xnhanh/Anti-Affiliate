@@ -1,0 +1,21 @@
+.aa-ui { all: initial; font-family: system-ui, sans-serif; }
+article.aa-flag, div[role="article"].aa-flag { position: relative; }
+.aa-overlay {
+  position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px; padding: 12px; text-align: center;
+  background: rgba(255,255,255,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  color: #111; font: 14px system-ui, sans-serif;
+}
+.aa-hidden > *:not(.aa-bar) { display: none !important; }
+.aa-bar {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; font: 13px system-ui, sans-serif;
+  background: #f0f2f5; color: #333; border-radius: 8px;
+}
+.aa-btn {
+  all: unset; cursor: pointer; padding: 5px 10px; border-radius: 6px; font: 600 12px system-ui, sans-serif;
+  background: #1877f2; color: #fff;
+}
+.aa-btn.aa-alt { background: #e4e6eb; color: #222; }
+.aa-teach { position: absolute; top: 6px; right: 40px; z-index: 40; display: none; gap: 4px; }
+.aa-flagged-parent:hover > .aa-teach, div[role="article"]:hover > .aa-teach { display: flex; }
+div[role="article"]:has(> .aa-teach) { position: relative; }
