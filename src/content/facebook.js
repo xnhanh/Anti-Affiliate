@@ -1,7 +1,7 @@
 /* Adapter Facebook: tìm bài/bình luận, chấm điểm, làm mờ/ẩn, và cho người dùng dạy tiện ích. */
 (function () {
   const AA = self.AA;
-  const DEFAULTS = { enabled: true, sensitivity: 'normal' };
+  const DEFAULTS = { enabled: true, sensitivity: 'normal', autoHide: true, autoHideThreshold: 85 };
   let rules = null, settings = DEFAULTS, user = AA.emptyUser();
   let timer = null;
 
@@ -172,6 +172,11 @@
     const res = AA.analyze(item, rules, user, { sensitivity: settings.sensitivity });
     info.set(article, { item, res });
     render(article, res, item);
+    if (settings.autoHide && article.classList.contains('aa-comment') && res.score >= settings.autoHideThreshold && !attempted.has(article)) {
+      attempted.add(article);
+      autoQueue.push(article);
+      runAuto();
+    }
   }
 
   // Gộp các bình luận spam liền nhau: chỉ dòng đầu hiện, ghi tổng số.
@@ -281,6 +286,49 @@
     }
     item.click();
     return 'ok';
+  }
+
+
+  /* ---------- Tự động "Ẩn bình luận" của Facebook khi điểm rất cao ---------- */
+  const attempted = new WeakSet();
+  const autoQueue = [];
+  let autoRunning = false, autoDone = 0, autoFails = 0;
+
+  async function logAuto(i) {
+    try {
+      const st = await chrome.storage.local.get('autoLog');
+      const l = st.autoLog || [];
+      l.unshift({
+        t: Date.now(), score: i.res.score, name: (i.item.authorName || '').slice(0, 40),
+        snippet: (i.item.text || i.item.links.join(' ')).replace(/\s+/g, ' ').slice(0, 60)
+      });
+      await chrome.storage.local.set({ autoLog: l.slice(0, 100) });
+    } catch (e) { /* bỏ qua */ }
+  }
+
+  async function runAuto() {
+    if (autoRunning) return;
+    autoRunning = true;
+    while (autoQueue.length && settings.autoHide && settings.enabled) {
+      if (autoDone >= 30 || autoFails >= 3) { autoQueue.length = 0; break; } // phanh an toàn mỗi lần tải trang
+      const a = autoQueue.shift();
+      const i = info.get(a);
+      if (!a.isConnected || !i || a.dataset.aaState === 'shown' || i.res.score < settings.autoHideThreshold) continue;
+      if (document.visibilityState !== 'visible') { autoQueue.unshift(a); await sleep(3000); continue; }
+      a.dataset.aaState = 'shown';
+      clearUi(a);
+      const r = await clickMenuItem(a, /^(ẩn bình luận|hide comment)/i);
+      if (r === 'ok') {
+        autoDone++; autoFails = 0; a.dataset.aaAuto = '1';
+        await logAuto(i);
+      } else {
+        autoFails++;
+        delete a.dataset.aaState; delete a.dataset.aaKey; // lỗi: quay về làm mờ như cũ
+        process(a);
+      }
+      await sleep(3500);
+    }
+    autoRunning = false;
   }
 
   function openCleanup() {

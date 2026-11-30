@@ -4,9 +4,12 @@ let user = AA.emptyUser();
 
 async function load() {
   const st = await chrome.storage.local.get(['settings', 'userRules']);
-  const s = Object.assign({ enabled: true, sensitivity: 'normal' }, st.settings);
+  const s = Object.assign({ enabled: true, sensitivity: 'normal', autoHide: true, autoHideThreshold: 85 }, st.settings);
   $('enabled').checked = s.enabled;
   $('sens').value = s.sensitivity;
+  $('auto').checked = s.autoHide;
+  $('thr').value = s.autoHideThreshold;
+  drawLog((await chrome.storage.local.get('autoLog')).autoLog || []);
   user = AA.sanitize(st.userRules);
   draw();
 }
@@ -30,7 +33,10 @@ function draw() {
 
 async function save() { await chrome.storage.local.set({ userRules: user }); draw(); }
 async function saveSettings() {
-  await chrome.storage.local.set({ settings: { enabled: $('enabled').checked, sensitivity: $('sens').value } });
+  await chrome.storage.local.set({ settings: {
+    enabled: $('enabled').checked, sensitivity: $('sens').value, autoHide: $('auto').checked,
+    autoHideThreshold: Math.min(100, Math.max(60, Number($('thr').value) || 85))
+  } });
 }
 
 $('cleanup').onclick = async () => {
@@ -48,6 +54,22 @@ $('diag').onclick = async () => {
     $('diag').textContent = 'Đã sao chép, hãy dán cho mình';
   } catch (e) { $('diag').textContent = 'Hãy mở trang Facebook rồi thử lại'; }
 };
+function drawLog(l) {
+  const ul = $('autolog');
+  ul.textContent = '';
+  const head = document.createElement('li');
+  head.textContent = 'Đã tự ẩn: ' + l.length + ' bình luận';
+  ul.append(head);
+  l.slice(0, 5).forEach((x) => {
+    const li = document.createElement('li');
+    li.textContent = new Date(x.t).toLocaleTimeString('vi-VN') + ' · ' + x.score + ' · ' + (x.name || '?') + ': ' + x.snippet;
+    li.style.fontSize = '11px';
+    ul.append(li);
+  });
+}
+$('auto').onchange = saveSettings;
+$('thr').onchange = saveSettings;
+$('clearlog').onclick = async () => { await chrome.storage.local.set({ autoLog: [] }); drawLog([]); };
 $('enabled').onchange = saveSettings;
 $('sens').onchange = saveSettings;
 $('export').onclick = () => { $('json').value = JSON.stringify(user); };
