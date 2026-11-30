@@ -92,3 +92,18 @@ test('link shope.ee không bị tính là lách chữ', () => {
   assert.ok(!r.reasons.some((x) => x.includes('lách chữ')));
   assert.equal(r.action, 'blur');
 });
+
+test('utm_medium=affiliates và utm_source=an_ (mẫu link Shopee affiliate) bị nhận ra', () => {
+  const r = act('Xem cái này https://shopee.vn/shop/71756544?utm_campaign=-&utm_medium=affiliates&utm_source=an_14301390001&utm_term=8n6b28nofhgj');
+  assert.ok(r.reasons.some((x) => x.includes('tham số affiliate')));
+  assert.notEqual(r.action, 'keep');
+});
+
+test('link Bách Hoá Xanh thường không bị coi là spam', () => {
+  assert.equal(act('Giá rau hôm nay https://www.bachhoaxanh.com/rau-cu').action, 'keep');
+});
+
+test('dạy không chặn nguyên cả tên miền siêu thị', () => {
+  const u = L.learnSpam(S.emptyUser(), { text: 'xem https://www.bachhoaxanh.com/a' }, rules);
+  assert.deepEqual(u.blockDomains, []);
+});

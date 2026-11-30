@@ -1,43 +1,205 @@
 {
   "version": 1,
   "affiliateDomains": [
-    {"host": "shope.ee", "weight": 55},
-    {"host": "s.shopee.vn", "weight": 55},
-    {"host": "shp.ee", "weight": 55},
-    {"host": "lzd.co", "weight": 55},
-    {"host": "s.lazada.vn", "weight": 55},
-    {"host": "s.click.aliexpress.com", "weight": 55},
-    {"host": "go.isclix.com", "weight": 55},
-    {"host": "accesstrade.vn", "weight": 45},
-    {"host": "amzn.to", "weight": 45},
-    {"host": "tiktok.com", "pathPrefix": "/t/", "weight": 40},
-    {"host": "vt.tiktok.com", "weight": 20},
-    {"host": "vm.tiktok.com", "weight": 20}
+    {
+      "host": "shope.ee",
+      "weight": 55
+    },
+    {
+      "host": "s.shopee.vn",
+      "weight": 55
+    },
+    {
+      "host": "shp.ee",
+      "weight": 55
+    },
+    {
+      "host": "lzd.co",
+      "weight": 55
+    },
+    {
+      "host": "s.lazada.vn",
+      "weight": 55
+    },
+    {
+      "host": "s.click.aliexpress.com",
+      "weight": 55
+    },
+    {
+      "host": "go.isclix.com",
+      "weight": 55
+    },
+    {
+      "host": "accesstrade.vn",
+      "weight": 45
+    },
+    {
+      "host": "amzn.to",
+      "weight": 45
+    },
+    {
+      "host": "tiktok.com",
+      "pathPrefix": "/t/",
+      "weight": 40
+    },
+    {
+      "host": "vt.tiktok.com",
+      "weight": 20
+    },
+    {
+      "host": "vm.tiktok.com",
+      "weight": 20
+    },
+    {
+      "host": "passio.eco",
+      "weight": 40
+    }
   ],
-  "shorteners": ["bit.ly", "tinyurl.com", "cutt.ly", "rb.gy", "t.ly", "is.gd", "s.id", "shorturl.at", "ow.ly", "tiny.cc", "bom.so"],
+  "shorteners": [
+    "bit.ly",
+    "tinyurl.com",
+    "cutt.ly",
+    "rb.gy",
+    "t.ly",
+    "is.gd",
+    "s.id",
+    "shorturl.at",
+    "ow.ly",
+    "tiny.cc",
+    "bom.so"
+  ],
   "affiliateParams": [
-    "af_siteid", "af_sub_siteid", "af_click_lookback", "af_viewthrough_lookback",
-    "af_reengagement_window", "af_prt", "aff_id", "affiliate_id", "affid",
-    "sub_aff_id", "aff_trace_key", "aff_sub", "ref_aff"
+    "af_siteid",
+    "af_sub_siteid",
+    "af_click_lookback",
+    "af_viewthrough_lookback",
+    "af_reengagement_window",
+    "af_prt",
+    "aff_id",
+    "affiliate_id",
+    "affid",
+    "sub_aff_id",
+    "aff_trace_key",
+    "aff_sub",
+    "ref_aff"
   ],
-  "storeHosts": ["shopee.vn", "lazada.vn", "tiktok.com", "tiki.vn", "sendo.vn", "amazon.com", "aliexpress.com"],
+  "storeHosts": [
+    "shopee.vn",
+    "lazada.vn",
+    "tiktok.com",
+    "tiki.vn",
+    "sendo.vn",
+    "amazon.com",
+    "aliexpress.com",
+    "bachhoaxanh.com",
+    "dienmayxanh.com",
+    "thegioididong.com",
+    "fptshop.com.vn"
+  ],
   "neverBlockHosts": [
-    "facebook.com", "fb.com", "fb.watch", "youtube.com", "youtu.be", "google.com",
-    "wikipedia.org", "instagram.com", "x.com", "twitter.com", "github.com",
-    "shopee.vn", "lazada.vn", "tiktok.com", "tiki.vn", "sendo.vn", "amazon.com", "aliexpress.com"
+    "facebook.com",
+    "fb.com",
+    "fb.watch",
+    "youtube.com",
+    "youtu.be",
+    "google.com",
+    "wikipedia.org",
+    "instagram.com",
+    "x.com",
+    "twitter.com",
+    "github.com",
+    "shopee.vn",
+    "lazada.vn",
+    "tiktok.com",
+    "tiki.vn",
+    "sendo.vn",
+    "amazon.com",
+    "aliexpress.com",
+    "bachhoaxanh.com",
+    "dienmayxanh.com",
+    "thegioididong.com",
+    "fptshop.com.vn"
   ],
-  "brands": ["shopee", "lazada", "tiktokshop", "aliexpress", "sendo"],
+  "brands": [
+    "shopee",
+    "lazada",
+    "tiktokshop",
+    "aliexpress",
+    "sendo"
+  ],
   "keywordGroups": [
-    {"id": "link_in_comment", "weight": 20, "phrases": [
-      "link ở bình luận", "link ở cmt", "link dưới comment", "link trong comment", "link ở comment",
-      "link dưới bình luận", "xem link ở", "check cmt", "link ở phần bình luận", "link tại comment"]},
-    {"id": "dm_me", "weight": 12, "phrases": [
-      "ib mình", "ib để", "inbox mình", "ib nhận", "ib ngay", "nhắn mình để"]},
-    {"id": "promo", "weight": 12, "phrases": [
-      "săn sale", "mã giảm giá", "freeship", "giảm sốc", "flash sale", "xả kho",
-      "sale sập sàn", "chốt đơn", "đặt hàng ngay", "săn deal", "deal hời"]},
-    {"id": "cart", "weight": 12, "phrases": [
-      "check giỏ hàng", "thả giỏ", "link sản phẩm", "link mua", "mua tại đây",
-      "bấm vào link", "click vào link", "nhấn vào link"]}
+    {
+      "id": "link_in_comment",
+      "weight": 20,
+      "phrases": [
+        "link ở bình luận",
+        "link ở cmt",
+        "link dưới comment",
+        "link trong comment",
+        "link ở comment",
+        "link dưới bình luận",
+        "xem link ở",
+        "check cmt",
+        "link ở phần bình luận",
+        "link tại comment"
+      ]
+    },
+    {
+      "id": "dm_me",
+      "weight": 12,
+      "phrases": [
+        "ib mình",
+        "ib để",
+        "inbox mình",
+        "ib nhận",
+        "ib ngay",
+        "nhắn mình để"
+      ]
+    },
+    {
+      "id": "promo",
+      "weight": 12,
+      "phrases": [
+        "săn sale",
+        "mã giảm giá",
+        "freeship",
+        "giảm sốc",
+        "flash sale",
+        "xả kho",
+        "sale sập sàn",
+        "chốt đơn",
+        "đặt hàng ngay",
+        "săn deal",
+        "deal hời"
+      ]
+    },
+    {
+      "id": "cart",
+      "weight": 12,
+      "phrases": [
+        "check giỏ hàng",
+        "thả giỏ",
+        "link sản phẩm",
+        "link mua",
+        "mua tại đây",
+        "bấm vào link",
+        "click vào link",
+        "nhấn vào link"
+      ]
+    }
+  ],
+  "affiliateParamPairs": [
+    {
+      "key": "utm_medium",
+      "value": "affiliates"
+    },
+    {
+      "key": "utm_medium",
+      "value": "affiliate"
+    },
+    {
+      "key": "utm_source",
+      "prefix": "an_"
+    }
   ]
 }

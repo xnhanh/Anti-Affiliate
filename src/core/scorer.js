@@ -67,7 +67,12 @@
     }
 
     // 2. Tham số affiliate.
-    const hasParam = parsed.some((p) => (rules.affiliateParams || []).some((k) => k in p.params));
+    const hasParam = parsed.some((p) =>
+      (rules.affiliateParams || []).some((k) => k in p.params) ||
+      (rules.affiliateParamPairs || []).some((q) => {
+        const v = String(p.params[q.key] || '').toLowerCase();
+        return q.prefix ? v.startsWith(q.prefix) : v === q.value;
+      }));
     if (hasParam) { score += 40; reasons.push('Có tham số affiliate trong link'); }
 
     // 3. Nhiều link.
