@@ -111,3 +111,12 @@ div[role="article"]:hover:not(:has(div[role="article"]:hover)) > .aa-teach, .aa-
 .aa-link { all: unset; cursor: pointer; color: var(--aa-btn); font: 600 12px system-ui, sans-serif; }
 .aa-link:hover { text-decoration: underline; }
 .aa-notice { flex-wrap: nowrap; } .aa-notice .aa-notice-t { flex: 1; min-width: 0; } .aa-link { white-space: nowrap; }
+
+.aa-banner {
+  display: flex; align-items: center; gap: 8px; box-sizing: border-box; margin: 6px 0; padding: 7px 12px;
+  border-radius: 12px; background: var(--aa-alt); color: var(--aa-sub);
+  font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.aa-banner .aa-icon { width: 22px; height: 22px; flex: none; } .aa-banner .aa-icon svg { width: 13px; height: 13px; }
+.aa-banner-t { flex: 1; min-width: 0; font-weight: 600; }
+.aa-spamshown { outline: 1px dashed var(--aa-accent); outline-offset: -1px; border-radius: 8px; }
