@@ -86,3 +86,9 @@ test('link chia sẻ chỉ chứa tên miền', () => {
   const url = L.shareIssueUrl('o/r', ['x.example']);
   assert.ok(url.includes('x.example') && !url.includes('authorId'));
 });
+
+test('link shope.ee không bị tính là lách chữ', () => {
+  const r = act('Mình thử cái này ổn https://shope.ee/9abc');
+  assert.ok(!r.reasons.some((x) => x.includes('lách chữ')));
+  assert.equal(r.action, 'blur');
+});

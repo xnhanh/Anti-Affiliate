@@ -82,8 +82,9 @@
     score += Math.min(kw, 35);
 
     // 5. Chữ bị lách: sh0pee, s.h.o.p.e.e ...
-    const plain = String(text).toLowerCase();
-    const cmp = N.compact(text);
+    const noUrl = N.stripUrls(text);
+    const plain = noUrl.toLowerCase();
+    const cmp = N.compact(noUrl);
     if ((rules.brands || []).some((b) => cmp.includes(b) && !plain.includes(b))) {
       score += 20; reasons.push('Tên sàn bị viết lách chữ');
     }

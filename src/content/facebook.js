@@ -33,10 +33,34 @@
     article.classList.remove('aa-flag', 'aa-hidden');
   }
 
-  function btn(label, alt, onClick) {
-    const b = document.createElement('button');
-    b.className = 'aa-btn' + (alt ? ' aa-alt' : '');
-    b.textContent = label;
+  const SVG = 'http://www.w3.org/2000/svg';
+  function shieldIcon() {
+    const wrap = document.createElement('div');
+    wrap.className = 'aa-icon';
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    const path = document.createElementNS(SVG, 'path');
+    path.setAttribute('d', 'M12 3l8 3v6c0 4.5-3.2 8.3-8 9-4.8-.7-8-4.5-8-9V6l8-3zM9 12l2 2 4-4');
+    svg.append(path);
+    wrap.append(svg);
+    return wrap;
+  }
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function btn(label, alt, onClick, cls) {
+    const b = el('button', cls || ('aa-btn' + (alt ? ' aa-alt' : '')), label);
+    b.type = 'button';
     b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); onClick(); });
     return b;
   }
@@ -54,38 +78,50 @@
   }
 
   function addTeach(article) {
-    const box = document.createElement('div');
-    box.className = 'aa-ui aa-teach';
+    const box = el('div', 'aa-ui aa-teach');
     box.append(
-      btn('🚫 Spam', false, () => saveUser(AA.learnSpam(user, readItem(article), rules, {}))),
-      btn('🚫 Spam + chặn người đăng', true, () => saveUser(AA.learnSpam(user, readItem(article), rules, { withAuthor: true })))
+      btn('Spam', false, () => saveUser(AA.learnSpam(user, readItem(article), rules, {})), 'aa-tbtn'),
+      btn('Spam + chặn người đăng', false, () => saveUser(AA.learnSpam(user, readItem(article), rules, { withAuthor: true })), 'aa-tbtn')
     );
+    box.firstChild.title = 'Dạy Anti-Affiliate: đây là spam';
     article.append(box);
+  }
+
+  const CHIP = {
+    link_in_comment: 'Hẹn link ở bình luận', dm_me: 'Kêu nhắn tin', promo: 'Từ khoá khuyến mãi', cart: 'Kêu mua hàng'
+  };
+  function chipText(r) {
+    const m = r.match(/^Cụm từ quảng cáo: (\w+)/);
+    return m ? (CHIP[m[1]] || 'Từ khoá quảng cáo') : r;
   }
 
   function render(article, res, item) {
     clearUi(article);
     if (res.action === 'keep') { addTeach(article); return; }
-    const why = res.reasons.slice(0, 2).join(' · ');
     const notSpam = btn('Không phải spam', true, () => saveUser(AA.learnNotSpam(user, item, {})));
+    const showBtn = btn('Hiện', false, () => reveal(article));
+    const chips = Array.from(new Set(res.reasons.map(chipText)));
     if (res.action === 'hide') {
       article.classList.add('aa-hidden');
-      const bar = document.createElement('div');
-      bar.className = 'aa-ui aa-bar';
-      const msg = document.createElement('span');
-      msg.textContent = 'Đã ẩn spam affiliate (' + res.score + '): ' + why;
-      bar.append(msg, btn('Hiện', true, () => reveal(article)), notSpam);
+      const bar = el('div', 'aa-ui aa-bar');
+      const msg = el('div', 'aa-msg');
+      msg.append(el('div', '', 'Đã ẩn một nội dung spam affiliate'), el('div', 'aa-sub', chips.slice(0, 2).join(' · ')));
+      const showAlt = btn('Hiện', true, () => reveal(article));
+      bar.append(shieldIcon(), msg, showAlt, notSpam);
       article.append(bar);
     } else {
       article.classList.add('aa-flag');
-      const ov = document.createElement('div');
-      ov.className = 'aa-ui aa-overlay';
-      const msg = document.createElement('div');
-      msg.textContent = 'Có thể là spam affiliate (' + res.score + '): ' + why;
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;gap:6px';
-      row.append(btn('Hiện', false, () => reveal(article)), notSpam);
-      ov.append(msg, row);
+      const ov = el('div', 'aa-ui aa-overlay');
+      if (article.offsetHeight < 170) ov.classList.add('aa-compact');
+      const card = el('div', 'aa-card');
+      const head = el('div', 'aa-title', 'Có thể là spam affiliate');
+      const score = el('span', 'aa-score', res.score + '/100');
+      const chipBox = el('div', 'aa-chips');
+      chips.slice(0, 4).forEach((c) => chipBox.append(el('span', 'aa-chip', c)));
+      const actions = el('div', 'aa-actions');
+      actions.append(showBtn, notSpam);
+      card.append(shieldIcon(), head, score, chipBox, actions);
+      ov.append(card);
       article.append(ov);
     }
   }
