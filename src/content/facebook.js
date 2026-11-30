@@ -256,7 +256,7 @@
       const l = (b.getAttribute('aria-label') || '').toLowerCase();
       return !/thích|trả lời|like|reply|phản hồi|chia sẻ|share/.test(l);
     });
-    return good.find((b) => /(tuỳ|tùy|lựa) chọn|hành động|thêm|more|option|action/i.test(b.getAttribute('aria-label') || '')) ||
+    return good.find((b) => /(tuỳ|tùy|lựa) chọn|hành động|thêm|more|option|action|ẩn|báo cáo|hide|report/i.test(b.getAttribute('aria-label') || '')) ||
       good.find((b) => b.getAttribute('aria-haspopup')) || null;
   }
 
@@ -277,7 +277,7 @@
       .find((m) => re.test((m.innerText || '').trim())), 2500);
     if (!item) {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      return 'Facebook không cho thao tác này với bình luận đó (ẩn bình luận chỉ dùng được trên bài của bạn)';
+      return 'Không thấy mục này trong menu ⋯ của Facebook cho bình luận đó';
     }
     item.click();
     return 'ok';
@@ -328,7 +328,7 @@
       modes.append(w);
       return r;
     };
-    mk('hide', 'Ẩn bình luận (Facebook)', 'Dùng mục "Ẩn bình luận" trong menu ⋯. Chỉ hiệu lực với bài của bạn, hoàn tác được.', true);
+    mk('hide', 'Ẩn bình luận (Facebook)', 'Dùng mục "Ẩn bình luận" trong menu ⋯ của Facebook, hoàn tác được.', true);
     mk('block', 'Chặn người đăng (Facebook)', 'Mở "Chặn …" cho từng người; bạn tự bấm xác nhận trong hộp thoại của Facebook.', false);
     box.append(modes);
 
@@ -376,8 +376,41 @@
     box.append(status, actions);
   }
 
-  chrome.runtime.onMessage.addListener((msg) => {
+
+  function chain(n) {
+    const out = [];
+    for (let i = 0; i < 8 && n && n !== document.body; i++, n = n.parentElement) {
+      const d = n.dataset || {};
+      out.push(n.tagName.toLowerCase() + (n.getAttribute('role') ? '[role=' + n.getAttribute('role') + ']' : '') +
+        (d.aaKey !== undefined ? '[aaKey]' : '') + (d.aaState ? '[state=' + d.aaState + ']' : '') +
+        (n.classList.contains('aa-hidden') ? '[hidden]' : '') + (n.classList.contains('aa-flag') ? '[blur]' : ''));
+    }
+    return out.join(' < ');
+  }
+
+  // Báo cáo chẩn đoán: không chứa nội dung/tên, chỉ cấu trúc và trạng thái.
+  function diagnose() {
+    const arts = Array.from(document.querySelectorAll('div[role="article"]'));
+    const anchors = [];
+    document.querySelectorAll('a[href]').forEach((a) => {
+      if (anchors.length >= 10 || a.closest('.aa-ui')) return;
+      const p = AA.parseUrl(a.href);
+      if (!p || !(rules.affiliateDomains || []).some((d) => AA.hostMatches(p.host, d.host))) return;
+      const art = a.closest('[role="article"]');
+      const i = art && info.get(art);
+      anchors.push({ host: p.host, seen: !!a.dataset.aaSeen, article: art ? (i ? i.res.action + ':' + i.res.score : 'chưa chấm') : 'không có article', chain: chain(a) });
+    });
+    return {
+      v: '0.1', rules: !!rules, enabled: settings.enabled, sens: settings.sensitivity,
+      articles: arts.length, chamDiem: arts.filter((a) => info.has(a)).length,
+      user: { chan: user.blockDomains.length, chanFp: user.blockFingerprints.length, choPhep: user.allowFingerprints.length, choPhepNguoi: user.allowAuthors.length },
+      anchorsAffiliate: anchors
+    };
+  }
+
+  chrome.runtime.onMessage.addListener((msg, _s, send) => {
     if (msg && msg.type === 'aa-cleanup') openCleanup();
+    if (msg && msg.type === 'aa-diagnose') send(diagnose());
   });
 
   document.addEventListener('click', (e) => {

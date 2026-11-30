@@ -38,6 +38,16 @@ $('cleanup').onclick = async () => {
   try { await chrome.tabs.sendMessage(tab.id, { type: 'aa-cleanup' }); window.close(); }
   catch (e) { $('cleanup').textContent = 'Hãy mở trang Facebook rồi thử lại'; }
 };
+$('diag').onclick = async () => {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  try {
+    const r = await chrome.tabs.sendMessage(tab.id, { type: 'aa-diagnose' });
+    $('json').value = JSON.stringify(r, null, 1);
+    $('json').select();
+    document.execCommand('copy');
+    $('diag').textContent = 'Đã sao chép, hãy dán cho mình';
+  } catch (e) { $('diag').textContent = 'Hãy mở trang Facebook rồi thử lại'; }
+};
 $('enabled').onchange = saveSettings;
 $('sens').onchange = saveSettings;
 $('export').onclick = () => { $('json').value = JSON.stringify(user); };
