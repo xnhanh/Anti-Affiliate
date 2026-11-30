@@ -18,11 +18,17 @@
     });
   }
 
+  function authorAnchorOf(article) {
+    const own = ownNodes(article, 'a[href]');
+    return own.find((a) => a.closest('h2, h3, h4, strong')) ||
+      own.find((a) => { const t = a.textContent.trim(); return t && t.length < 60 && !a.querySelector('img, svg'); }) || null;
+  }
+
   function readItem(article) {
     const text = ownNodes(article, 'div[dir="auto"], span[dir="auto"]').map((n) => n.innerText).join('\n');
     const links = ownNodes(article, 'a[href]').map((a) => a.href);
     // Tác giả: liên kết đầu tiên trong tiêu đề, nếu không có thì liên kết hồ sơ đầu tiên.
-    const a = ownNodes(article, 'h2 a[href], h3 a[href], h4 a[href], strong a[href]')[0];
+    const a = authorAnchorOf(article);
     let authorId = '';
     const authorName = a ? a.textContent.trim() : '';
     if (a) {
@@ -35,7 +41,11 @@
   }
 
   function clearUi(article) {
+    const own = (n) => n.closest('[role="article"], [data-aa-loose]') === article;
     article.querySelectorAll(':scope > .aa-ui').forEach((n) => n.remove());
+    article.querySelectorAll('.aa-notice').forEach((n) => { if (own(n)) n.remove(); });
+    article.querySelectorAll('.aa-x').forEach((n) => { if (own(n)) n.classList.remove('aa-x'); });
+    delete article.dataset.aaRedacted;
     article.classList.remove('aa-flag', 'aa-hidden', 'aa-comment', 'aa-collapsed');
   }
 
@@ -118,23 +128,47 @@
     return m ? (CHIP[m[1]] || 'Từ khoá quảng cáo') : r;
   }
 
+
+  // Bình luận spam: giữ avatar + tên, xoá nội dung (chữ, link, thẻ xem trước), thay bằng một dòng thông báo.
+  function redact(article, item) {
+    const name = authorAnchorOf(article);
+    const after = (n) => !name || (!!(name.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) && !name.contains(n));
+    const own = (sel) => ownNodes(article, sel).filter((n) => after(n) && !n.closest('[role="button"]'));
+    const texts = own('div[dir="auto"], span[dir="auto"]').filter((n) => !(name && n.contains(name)));
+    const nameHref = name ? name.getAttribute('href') : null;
+    const links = own('a[href]').filter((a) => a.getAttribute('href') !== nameHref &&
+      (a.textContent.trim().length > 25 || a.querySelector('img, video')));
+    const media = own('img, video').filter((n) => n.getBoundingClientRect().width >= 80 || n.getBoundingClientRect().height >= 80);
+    const hide = Array.from(new Set(texts.concat(links, media)));
+    hide.forEach((n) => n.classList.add('aa-x'));
+    const tops = hide.filter((n) => !hide.some((o) => o !== n && o.contains(n)))
+      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+
+    const note = el('div', 'aa-ui aa-notice');
+    const icon = shieldIcon();
+    note.append(icon, el('span', 'aa-notice-t', 'Đã xử lý nội dung tiếp thị liên kết'));
+    note.append(btn('Xem lại', true, () => reveal(article), 'aa-link'));
+    note.append(btn('Không phải spam', true, () => saveUser(AA.learnNotSpam(user, item, {})), 'aa-link'));
+    if (tops[0] && tops[0].parentNode) tops[0].parentNode.insertBefore(note, tops[0]); else article.append(note);
+    article.dataset.aaRedacted = '1';
+  }
+
+  // Bình luận: lồng trong bài, thấp, hoặc có nút "Trả lời" (bình luận có thẻ xem trước có thể rất cao).
+  function looksLikeComment(article) {
+    if (article.parentElement.closest('[role="article"]') || article.offsetHeight < 170) return true;
+    return ownNodes(article, '[role="button"]').some((b) => /^(trả lời|reply)$/i.test(b.textContent.trim()));
+  }
+
   function render(article, res, item) {
     clearUi(article);
     if (res.action === 'keep') { addTeach(article); return; }
     const notSpam = btn('Không phải spam', true, () => saveUser(AA.learnNotSpam(user, item, {})));
     const showBtn = btn('Hiện', false, () => reveal(article));
     const chips = Array.from(new Set(res.reasons.map(chipText)));
-    const isComment = !!article.parentElement.closest('[role="article"]') || article.offsetHeight < 170;
+    const isComment = looksLikeComment(article);
     if (isComment) {
-      // Bình luận: một dòng mảnh, các bình luận spam liền nhau được gộp lại (xem layoutRuns).
-      article.classList.add('aa-hidden', 'aa-comment');
-      const bar = el('div', 'aa-ui aa-bar aa-slim');
-      const main = el('span', 'aa-msg-main', 'Đã ẩn 1 bình luận spam affiliate');
-      const msg = el('div', 'aa-msg');
-      msg.append(main);
-      bar.title = chips.slice(0, 3).join(' · ');
-      bar.append(shieldIcon(), msg, btn('Hiện', true, () => revealRun(bar, article)));
-      article.append(bar);
+      article.dataset.aaKind = 'comment';
+      redact(article, item);
       return;
     }
     if (res.action === 'hide') {
@@ -167,12 +201,15 @@
     const item = readItem(article);
     if (!item.text && !item.links.length) return;
     const key = hashKey(item.text) + '|' + item.links.length;
-    if (article.dataset.aaKey === key) return;
+    if (article.dataset.aaKey === key) {
+      const hasNote = Array.from(article.querySelectorAll('.aa-notice')).some((n) => n.closest('[role="article"], [data-aa-loose]') === article);
+      if (!(article.dataset.aaRedacted && !hasNote)) return;
+    }
     article.dataset.aaKey = key;
     const res = AA.analyze(item, rules, user, { sensitivity: settings.sensitivity });
     info.set(article, { item, res });
     render(article, res, item);
-    if (settings.autoHide && article.classList.contains('aa-comment') && res.score >= settings.autoHideThreshold && !attempted.has(article)) {
+    if (settings.autoHide && article.dataset.aaKind === 'comment' && res.score >= settings.autoHideThreshold && !attempted.has(article)) {
       attempted.add(article);
       autoQueue.push(article);
       runAuto();
@@ -235,7 +272,7 @@
 
   function resetAll() {
     document.querySelectorAll('div[role="article"], [data-aa-loose]').forEach((a) => {
-      delete a.dataset.aaKey; delete a.dataset.aaState; delete a.dataset.aaFlagged; clearUi(a);
+      delete a.dataset.aaKey; delete a.dataset.aaState; delete a.dataset.aaFlagged; delete a.dataset.aaKind; clearUi(a);
     });
     scan();
   }

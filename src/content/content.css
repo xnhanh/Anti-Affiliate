@@ -99,3 +99,15 @@ div[role="article"]:hover:not(:has(div[role="article"]:hover)) > .aa-teach, .aa-
 .aa-modes { display: grid; gap: 2px; margin: 6px 0; }
 .aa-status { margin: 8px 0; display: grid; gap: 4px; }
 .aa-modal .aa-actions { justify-content: flex-end; margin-top: 10px; }
+
+.aa-x { display: none !important; }
+.aa-notice {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; box-sizing: border-box; margin: 2px 0; padding: 6px 12px;
+  border-radius: 14px; background: var(--aa-alt); color: var(--aa-sub);
+  font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; animation: aa-in .2s ease-out;
+}
+.aa-notice .aa-icon { width: 20px; height: 20px; } .aa-notice .aa-icon svg { width: 12px; height: 12px; }
+.aa-notice-t { font-style: italic; }
+.aa-link { all: unset; cursor: pointer; color: var(--aa-btn); font: 600 12px system-ui, sans-serif; }
+.aa-link:hover { text-decoration: underline; }
+.aa-notice { flex-wrap: nowrap; } .aa-notice .aa-notice-t { flex: 1; min-width: 0; } .aa-link { white-space: nowrap; }
