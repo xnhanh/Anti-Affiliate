@@ -1,29 +1,67 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><title>Anti-Affiliate</title>
-<style>
-body{font:13px system-ui,sans-serif;width:320px;margin:12px;color:#222}
-h1{font-size:15px;margin:0 0 8px} label{display:block;margin:6px 0}
-button{margin:2px 4px 2px 0;padding:4px 8px} textarea{width:100%;height:70px;font:11px monospace}
-li{display:flex;justify-content:space-between;margin:2px 0} ul{padding:0;list-style:none;max-height:120px;overflow:auto}
-small{color:#666}
-</style></head><body>
-<h1>Anti-Affiliate</h1>
-<label><input type="checkbox" id="enabled"> Bật tiện ích</label>
-<label>Độ nhạy
- <select id="sens"><option value="light">Nhẹ</option><option value="normal">Vừa</option><option value="strong">Mạnh</option></select></label>
-<button id="cleanup" style="width:100%;margin:8px 0;padding:8px;font-weight:600">Xem trước &amp; dọn bằng Facebook</button>
-<small>Hiện danh sách spam trên trang, bạn xác nhận rồi mới ẩn/chặn bằng chính menu của Facebook.</small>
-<button id="diag" style="width:100%;margin:4px 0;padding:6px">Chẩn đoán (sao chép báo cáo)</button>
-<h1>Tự động ẩn bằng Facebook</h1>
-<label><input type="checkbox" id="auto"> Tự bấm "Ẩn bình luận" khi điểm ≥ <input type="number" id="thr" min="60" max="100" style="width:52px"></label>
-<small>Chỉ bình luận điểm cao; điểm thấp hơn vẫn chỉ làm mờ. Tối đa 30 lần mỗi lần tải trang. Muốn hiện lại: bấm ⋯ trên bình luận đã ẩn và dùng tuỳ chọn của Facebook.</small>
-<ul id="autolog"></ul><button id="clearlog">Xoá nhật ký</button>
-<h1>Bạn đã dạy</h1>
-<small id="stats"></small>
-<ul id="domains"></ul>
-<button id="share">Gửi đề xuất tên miền lên GitHub</button>
-<button id="export">Xuất</button><button id="import">Nhập</button>
-<textarea id="json" placeholder="Dán JSON để nhập, hoặc bấm Xuất"></textarea>
+<link rel="stylesheet" href="popup.css"></head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8.3-8 9-4.8-.7-8-4.5-8-9V6l8-3zM9 12l2 2 4-4"/></svg></div>
+  <div class="ttl"><b>Anti-Affiliate</b><span id="state">Đang bảo vệ</span></div>
+  <label class="sw" title="Bật/tắt tiện ích"><input type="checkbox" id="enabled"><i></i></label>
+</header>
+
+<section class="stats">
+  <div><b id="s-auto">0</b><span>Đã tự ẩn</span></div>
+  <div><b id="s-dom">0</b><span>Tên miền đã dạy</span></div>
+  <div><b id="s-fp">0</b><span>Nội dung mẫu</span></div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button data-tab="main" class="on">Chính</button>
+  <button data-tab="auto">Tự động ẩn</button>
+  <button data-tab="taught">Đã dạy</button>
+  <button data-tab="adv">Nâng cao</button>
+</nav>
+
+<main>
+  <section id="tab-main" class="pane on">
+    <h2>Độ nhạy</h2>
+    <div class="seg" id="sens">
+      <button data-v="light">Nhẹ</button><button data-v="normal">Vừa</button><button data-v="strong">Mạnh</button>
+    </div>
+    <p class="hint">Nhẹ: ít ẩn nhầm nhất. Mạnh: bắt nhiều hơn nhưng dễ nhầm hơn.</p>
+    <button class="primary" id="cleanup">Xem trước &amp; dọn bằng Facebook</button>
+    <p class="hint">Hiện danh sách spam trên trang, bạn xác nhận rồi mới ẩn/chặn bằng chính menu của Facebook.</p>
+  </section>
+
+  <section id="tab-auto" class="pane">
+    <div class="row">
+      <div><b>Tự bấm "Ẩn bình luận"</b><p class="hint">Chỉ với bình luận có điểm cao. Điểm thấp hơn vẫn chỉ được ẩn tại chỗ.</p></div>
+      <label class="sw"><input type="checkbox" id="auto"><i></i></label>
+    </div>
+    <div class="row col">
+      <div class="between"><span>Ngưỡng điểm</span><b id="thr-v">85</b></div>
+      <input type="range" id="thr" min="60" max="100" step="1">
+    </div>
+    <p class="hint">Tối đa 30 lần mỗi lần tải trang. Muốn hiện lại: bấm ⋯ trên bình luận đã ẩn và dùng tuỳ chọn của Facebook.</p>
+    <div class="between"><h2>Nhật ký</h2><button class="ghost" id="clearlog">Xoá nhật ký</button></div>
+    <ul id="autolog" class="list"></ul>
+  </section>
+
+  <section id="tab-taught" class="pane">
+    <h2>Tên miền bạn đã dạy</h2>
+    <ul id="domains" class="chips"></ul>
+    <p class="hint" id="stats"></p>
+    <button class="secondary" id="share">Gửi đề xuất tên miền lên GitHub</button>
+    <p class="hint">Chỉ gửi tên miền (ẩn danh), không có nội dung bài hay tên người.</p>
+  </section>
+
+  <section id="tab-adv" class="pane">
+    <h2>Chẩn đoán</h2>
+    <button class="secondary" id="diag">Chẩn đoán (sao chép báo cáo)</button>
+    <h2>Nhập / xuất luật</h2>
+    <div class="btns"><button class="secondary" id="export">Xuất</button><button class="secondary" id="import">Nhập</button></div>
+    <textarea id="json" placeholder="Dán JSON để nhập, hoặc bấm Xuất"></textarea>
+  </section>
+</main>
 <script src="../core/normalize.js"></script><script src="../core/scorer.js"></script>
 <script src="../core/learn.js"></script><script src="popup.js"></script>
 </body></html>
