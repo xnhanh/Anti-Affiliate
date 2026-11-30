@@ -30,7 +30,7 @@
 
   function clearUi(article) {
     article.querySelectorAll(':scope > .aa-ui').forEach((n) => n.remove());
-    article.classList.remove('aa-flag', 'aa-hidden');
+    article.classList.remove('aa-flag', 'aa-hidden', 'aa-comment', 'aa-collapsed');
   }
 
   const SVG = 'http://www.w3.org/2000/svg';
@@ -74,7 +74,12 @@
   function reveal(article) {
     clearUi(article);
     article.dataset.aaState = 'shown';
+    article.dataset.aaFlagged = '1';
     addTeach(article);
+  }
+
+  function revealRun(bar, article) {
+    (bar._run || [article]).forEach(reveal);
   }
 
   function addTeach(article) {
@@ -84,6 +89,9 @@
       btn('Spam + chặn người đăng', false, () => saveUser(AA.learnSpam(user, readItem(article), rules, { withAuthor: true })), 'aa-tbtn')
     );
     box.firstChild.title = 'Dạy Anti-Affiliate: đây là spam';
+    if (article.dataset.aaFlagged) {
+      box.prepend(btn('Không phải spam', false, () => saveUser(AA.learnNotSpam(user, readItem(article), {})), 'aa-tbtn'));
+    }
     article.append(box);
   }
 
@@ -101,6 +109,19 @@
     const notSpam = btn('Không phải spam', true, () => saveUser(AA.learnNotSpam(user, item, {})));
     const showBtn = btn('Hiện', false, () => reveal(article));
     const chips = Array.from(new Set(res.reasons.map(chipText)));
+    const isComment = !!article.parentElement.closest('[role="article"]') || article.offsetHeight < 170;
+    if (isComment) {
+      // Bình luận: một dòng mảnh, các bình luận spam liền nhau được gộp lại (xem layoutRuns).
+      article.classList.add('aa-hidden', 'aa-comment');
+      const bar = el('div', 'aa-ui aa-bar aa-slim');
+      const main = el('span', 'aa-msg-main', 'Đã ẩn 1 bình luận spam affiliate');
+      const msg = el('div', 'aa-msg');
+      msg.append(main);
+      bar.title = chips.slice(0, 3).join(' · ');
+      bar.append(shieldIcon(), msg, btn('Hiện', true, () => revealRun(bar, article)));
+      article.append(bar);
+      return;
+    }
     if (res.action === 'hide') {
       article.classList.add('aa-hidden');
       const bar = el('div', 'aa-ui aa-bar');
@@ -136,9 +157,32 @@
     render(article, AA.analyze(item, rules, user, { sensitivity: settings.sensitivity }), item);
   }
 
+  // Gộp các bình luận spam liền nhau: chỉ dòng đầu hiện, ghi tổng số.
+  function layoutRuns() {
+    let run = [];
+    const flush = () => {
+      if (!run.length) return;
+      run.forEach((a, i) => a.classList.toggle('aa-collapsed', i > 0));
+      const bar = run[0].querySelector(':scope > .aa-bar');
+      if (bar) {
+        bar._run = run.slice();
+        const main = bar.querySelector('.aa-msg-main');
+        const t = run.length > 1 ? 'Đã ẩn ' + run.length + ' bình luận spam affiliate' : 'Đã ẩn 1 bình luận spam affiliate';
+        if (main && main.textContent !== t) main.textContent = t;
+      }
+      run = [];
+    };
+    document.querySelectorAll('div[role="article"]').forEach((a) => {
+      if (a.parentElement.closest('.aa-collapsed, .aa-hidden')) return; // nằm trong mục đã thu gọn
+      if (a.classList.contains('aa-comment')) run.push(a); else flush();
+    });
+    flush();
+  }
+
   function scan() {
     if (!rules || !settings.enabled) return;
     document.querySelectorAll('div[role="article"]').forEach(process);
+    layoutRuns();
   }
 
   function schedule() {
@@ -148,7 +192,7 @@
 
   function resetAll() {
     document.querySelectorAll('div[role="article"]').forEach((a) => {
-      delete a.dataset.aaKey; delete a.dataset.aaState; clearUi(a);
+      delete a.dataset.aaKey; delete a.dataset.aaState; delete a.dataset.aaFlagged; clearUi(a);
     });
     scan();
   }
