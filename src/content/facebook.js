@@ -195,37 +195,52 @@
     return w;
   }
 
+  function commonAncestor(nodes) {
+    let anc = nodes[0];
+    for (const n of nodes) { while (anc && !anc.contains(n)) anc = anc.parentElement; }
+    return anc;
+  }
+
+  // Mỗi khu bình luận (theo bài đăng chứa nó) chỉ có đúng MỘT bảng, đặt ở đầu tổ tiên chung của các bình luận.
   function layoutBanners() {
-    const groups = new Map();
+    const sections = new Map();
     document.querySelectorAll('div[role="article"][data-aa-kind="comment"]').forEach((a) => {
-      if (a.parentElement.closest('.aa-collapsed')) return; // nằm trong bình luận đã ẩn
-      const w = wrapperOf(a);
-      const par = w.parentElement;
-      if (!par) return;
-      let g = groups.get(par);
-      if (!g) { g = { first: w, items: [], total: 0 }; groups.set(par, g); }
+      const key = a.parentElement.closest('div[role="article"][data-aa-kind="post"]') || document.body;
+      let g = sections.get(key);
+      if (!g) { g = { top: [], hidden: [], total: 0 }; sections.set(key, g); }
       g.total++;
-      if (a.dataset.aaHid === '1') g.items.push(a);
+      if (a.dataset.aaHid === '1') g.hidden.push(a);
+      if (!a.parentElement.closest('div[role="article"][data-aa-kind="comment"]')) g.top.push(a);
     });
     const used = new Set();
-    groups.forEach((g, par) => {
-      let b = banners.get(par);
-      if (!g.items.length) return;
+    sections.forEach((g, key) => {
+      if (!g.hidden.length || !g.top.length) return;
+      let b = banners.get(key);
       if (!b) {
         b = el('div', 'aa-ui aa-banner');
         b._t = el('span', 'aa-banner-t');
         b._open = btn('Xem lại', true, () => { b.dataset.open = b.dataset.open ? '' : '1'; layoutBanners(); }, 'aa-link');
         b.append(shieldIcon(), b._t, b._open);
-        banners.set(par, b);
+        banners.set(key, b);
       }
       used.add(b);
-      const t = 'Đã xử lý nội dung tiếp thị liên kết ' + g.items.length + '/' + g.total;
+      const t = 'Đã xử lý nội dung tiếp thị liên kết ' + g.hidden.length + '/' + g.total;
       if (b._t.textContent !== t) b._t.textContent = t;
       const open = !!b.dataset.open;
       const lbl = open ? 'Ẩn lại' : 'Xem lại';
       if (b._open.textContent !== lbl) b._open.textContent = lbl;
-      if (b.parentElement !== par || b.nextSibling !== g.first) par.insertBefore(b, g.first);
-      g.items.forEach((a) => {
+
+      let lca = commonAncestor(g.top);
+      let parent, before;
+      if (!lca || lca === document.body || g.top.includes(lca) || lca.matches('div[role="article"]')) {
+        const w = wrapperOf(g.top[0]); // chỉ một bình luận (hoặc không tìm được khung chung)
+        parent = w.parentElement; before = w;
+      } else {
+        parent = lca; before = lca.firstChild;
+      }
+      if (parent && (b.parentElement !== parent || b.nextSibling !== before)) parent.insertBefore(b, before);
+
+      g.hidden.forEach((a) => {
         a.classList.toggle('aa-collapsed', !open);
         a.classList.toggle('aa-spamshown', open);
         if (open && !a.dataset.aaFlagged) { a.dataset.aaFlagged = '1'; a.querySelectorAll(':scope > .aa-teach').forEach((n) => n.remove()); addTeach(a); }
