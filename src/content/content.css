@@ -60,18 +60,25 @@ html.__fb-dark-mode, html[data-aa-dark] {
 .aa-bar .aa-msg { flex: 1; min-width: 0; } .aa-bar .aa-sub { color: var(--aa-sub); font-size: 12px; }
 .aa-bar .aa-btn { padding: 4px 10px; font-size: 12px; }
 
-.aa-teach {
-  position: absolute; top: 6px; right: 44px; z-index: 40; display: none; gap: 2px; padding: 2px;
-  background: var(--aa-card); border: 1px solid var(--aa-line); border-radius: 99px; box-shadow: var(--aa-shadow);
+.aa-teach { position: absolute; top: 2px; right: 6px; z-index: 40; display: none; }
+div[role="article"]:hover:not(:has(div[role="article"]:hover)) > .aa-teach, .aa-teach.aa-open { display: block; }
+.aa-tmain {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--aa-card); border: 1px solid var(--aa-line);
+  color: var(--aa-sub); opacity: .75; box-shadow: 0 1px 4px rgba(0,0,0,.15);
 }
-div[role="article"]:hover > .aa-teach { display: flex; }
-.aa-tbtn {
-  all: unset; box-sizing: border-box; cursor: pointer; height: 26px; padding: 0 10px; border-radius: 99px;
-  font: 600 12px/26px system-ui, sans-serif; color: var(--aa-text); white-space: nowrap;
+.aa-tmain:hover { opacity: 1; color: var(--aa-accent); }
+.aa-tmain .aa-icon { width: 14px; height: 14px; background: none; } .aa-tmain .aa-icon svg { width: 12px; height: 12px; }
+.aa-menu {
+  display: none; position: absolute; top: 26px; right: 0; min-width: 190px; padding: 4px; box-sizing: border-box;
+  background: var(--aa-card); border: 1px solid var(--aa-line); border-radius: 10px; box-shadow: var(--aa-shadow);
 }
-.aa-tbtn:hover { background: var(--aa-accent-bg); color: var(--aa-accent); }
-.aa-compact .aa-title { flex: 1; text-align: left; }
-
+.aa-open .aa-menu { display: block; }
+.aa-mitem {
+  all: unset; display: block; box-sizing: border-box; width: 100%; cursor: pointer; padding: 7px 10px; border-radius: 6px;
+  font: 600 13px system-ui, sans-serif; color: var(--aa-text); white-space: nowrap;
+}
+.aa-mitem:hover { background: var(--aa-accent-bg); color: var(--aa-accent); }
 .aa-collapsed { display: none !important; }
 .aa-bar.aa-slim { padding: 4px 10px; margin: 2px 0; border-radius: 99px; font-size: 12px; }
 .aa-bar.aa-slim .aa-icon { width: 20px; height: 20px; } .aa-bar.aa-slim .aa-icon svg { width: 12px; height: 12px; }

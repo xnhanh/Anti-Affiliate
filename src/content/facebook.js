@@ -84,14 +84,23 @@
 
   function addTeach(article) {
     const box = el('div', 'aa-ui aa-teach');
-    box.append(
-      btn('Spam', false, () => saveUser(AA.learnSpam(user, readItem(article), rules, {})), 'aa-tbtn'),
-      btn('Spam + chặn người đăng', false, () => saveUser(AA.learnSpam(user, readItem(article), rules, { withAuthor: true })), 'aa-tbtn')
-    );
-    box.firstChild.title = 'Dạy Anti-Affiliate: đây là spam';
+    const toggle = btn('', false, () => {
+      document.querySelectorAll('.aa-teach.aa-open').forEach((x) => { if (x !== box) x.classList.remove('aa-open'); });
+      box.classList.toggle('aa-open');
+    }, 'aa-tmain');
+    toggle.title = 'Anti-Affiliate: dạy tiện ích';
+    toggle.append(shieldIcon());
+    const menu = el('div', 'aa-menu');
+    const close = (fn) => () => { box.classList.remove('aa-open'); fn(); };
     if (article.dataset.aaFlagged) {
-      box.prepend(btn('Không phải spam', false, () => saveUser(AA.learnNotSpam(user, readItem(article), {})), 'aa-tbtn'));
+      menu.append(btn('Không phải spam', false, close(() => saveUser(AA.learnNotSpam(user, readItem(article), {}))), 'aa-mitem'));
+    } else {
+      menu.append(
+        btn('Đây là spam', false, close(() => saveUser(AA.learnSpam(user, readItem(article), rules, {}))), 'aa-mitem'),
+        btn('Spam + chặn người đăng', false, close(() => saveUser(AA.learnSpam(user, readItem(article), rules, { withAuthor: true }))), 'aa-mitem')
+      );
     }
+    box.append(toggle, menu);
     article.append(box);
   }
 
@@ -196,6 +205,10 @@
     });
     scan();
   }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest || !e.target.closest('.aa-teach')) document.querySelectorAll('.aa-teach.aa-open').forEach((x) => x.classList.remove('aa-open'));
+  });
 
   async function init() {
     rules = await chrome.runtime.sendMessage({ type: 'getRules' });
