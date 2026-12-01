@@ -1,7 +1,7 @@
 /* Adapter Facebook: tìm bài/bình luận, chấm điểm, làm mờ/ẩn, và cho người dùng dạy tiện ích. */
 (function () {
   const AA = self.AA;
-  const DEFAULTS = { enabled: true, sensitivity: 'normal', autoHide: true, autoHideThreshold: 85 };
+  const DEFAULTS = { enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85 };
   let rules = null, settings = DEFAULTS, user = AA.emptyUser();
   let timer = null;
 
@@ -178,7 +178,7 @@
     const res = AA.analyze(item, rules, user, { sensitivity: settings.sensitivity });
     info.set(article, { item, res });
     render(article, res, item);
-    if (settings.autoHide && article.dataset.aaKind === 'comment' && res.score >= settings.autoHideThreshold && !attempted.has(article)) {
+    if (settings.autoHideOn && article.dataset.aaKind === 'comment' && res.score >= settings.autoHideOnThreshold && !attempted.has(article)) {
       attempted.add(article);
       autoQueue.push(article);
       runAuto();
@@ -358,11 +358,11 @@
   async function runAuto() {
     if (autoRunning) return;
     autoRunning = true;
-    while (autoQueue.length && settings.autoHide && settings.enabled) {
+    while (autoQueue.length && settings.autoHideOn && settings.enabled) {
       if (autoDone >= 30 || autoFails >= 3) { autoQueue.length = 0; break; } // phanh an toàn mỗi lần tải trang
       const a = autoQueue.shift();
       const i = info.get(a);
-      if (!a.isConnected || !i || a.dataset.aaState === 'shown' || i.res.score < settings.autoHideThreshold) continue;
+      if (!a.isConnected || !i || a.dataset.aaState === 'shown' || i.res.score < settings.autoHideOnThreshold) continue;
       if (document.visibilityState !== 'visible') { autoQueue.unshift(a); await sleep(3000); continue; }
       a.dataset.aaState = 'shown';
       clearUi(a);

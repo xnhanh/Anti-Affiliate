@@ -9,7 +9,7 @@ Tiện ích trình duyệt (Chrome/Edge, Manifest V3) giúp bạn bớt phải �
 - **Ẩn bình luận spam** và hiện một bảng gọn ở đầu khu bình luận: "Đã xử lý N nội dung tiếp thị liên kết". Bấm "Xem lại" để mở ra kiểm tra.
 - **Làm mờ bài đăng spam** kèm lý do, có nút "Hiện" và "Không phải spam".
 - **Dạy tiện ích:** bấm biểu tượng khiên trên bình luận để đánh dấu "spam" hoặc "không phải spam". Tiện ích học tên miền và nội dung tương tự, lưu ngay trên máy bạn.
-- **Tự động "Ẩn bình luận" của Facebook** với bình luận rất đáng ngờ (tuỳ chọn, chỉnh hoặc tắt trong popup, có nhật ký).
+- **Tự động "Ẩn bình luận" của Facebook** với bình luận rất đáng ngờ: **tắt mặc định**, chỉ chạy khi bạn tự bật trong popup (có cảnh báo rủi ro, chỉnh được ngưỡng, có nhật ký).
 - **Dọn có xem trước:** liệt kê những gì sẽ bị ẩn/chặn, bạn xác nhận rồi mới thực hiện bằng chính menu của Facebook.
 - Nhận diện được cả chữ bị lách (ví dụ `sh0pee`, ký tự ẩn, chữ cái giống nhau từ bảng chữ khác) và link bọc qua `l.facebook.com`.
 
@@ -30,7 +30,7 @@ Không cần cài thêm gì khác để dùng. Node 20+ chỉ cần nếu bạn 
 
 ## Lưu ý khi dùng
 
-- Tính năng tự động/dọn bấm vào menu của Facebook thay bạn. Hãy kiểm tra điều khoản của Facebook và dùng vừa phải; tiện ích đã giới hạn tốc độ và số lần.
+- Tính năng tự động/dọn bấm vào menu của Facebook thay bạn, **có thể vi phạm điều khoản của Facebook và có nguy cơ hạn chế tài khoản**. Vì vậy tự động ẩn luôn tắt mặc định; bạn tự chịu trách nhiệm khi bật. Tiện ích đã giới hạn tốc độ và số lần.
 - Có thể ẩn nhầm. Luôn có cách xem lại và bấm "Không phải spam".
 
 ## Đóng góp

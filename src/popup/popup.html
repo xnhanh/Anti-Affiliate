@@ -34,8 +34,13 @@
 
   <section id="tab-auto" class="pane">
     <div class="row">
-      <div><b>Tự bấm "Ẩn bình luận"</b><p class="hint">Chỉ với bình luận có điểm cao. Điểm thấp hơn vẫn chỉ được ẩn tại chỗ.</p></div>
+      <div><b>Tự bấm "Ẩn bình luận" của Facebook</b><p class="hint">Đang tắt mặc định. Chỉ chạy khi bạn tự bật. Bình luận spam vẫn được ẩn tại chỗ dù tắt mục này.</p></div>
       <label class="sw"><input type="checkbox" id="auto"><i></i></label>
+    </div>
+    <div class="warn" id="auto-warn" hidden>
+      <b>Cảnh báo rủi ro</b>
+      <p>Tự động bấm nút trên Facebook thay bạn có thể vi phạm điều khoản của Facebook và có nguy cơ khiến tài khoản bị hạn chế. Bạn tự chịu trách nhiệm khi bật. Mặc định tính năng này luôn tắt.</p>
+      <div class="btns"><button class="secondary" id="warn-cancel">Huỷ</button><button class="danger" id="warn-ok">Tôi hiểu, bật</button></div>
     </div>
     <div class="row col">
       <div class="between"><span>Ngưỡng điểm</span><b id="thr-v">85</b></div>

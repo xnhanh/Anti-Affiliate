@@ -5,9 +5,9 @@ let sens = 'normal';
 
 async function load() {
   const st = await chrome.storage.local.get(['settings', 'userRules', 'autoLog']);
-  const s = Object.assign({ enabled: true, sensitivity: 'normal', autoHide: true, autoHideThreshold: 85 }, st.settings);
+  const s = Object.assign({ enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85 }, st.settings);
   $('enabled').checked = s.enabled;
-  $('auto').checked = s.autoHide;
+  $('auto').checked = !!s.autoHideOn;
   $('thr').value = s.autoHideThreshold;
   $('thr-v').textContent = s.autoHideThreshold;
   setSens(s.sensitivity);
@@ -73,7 +73,7 @@ async function save() { await chrome.storage.local.set({ userRules: user }); dra
 async function saveSettings() {
   drawState();
   await chrome.storage.local.set({ settings: {
-    enabled: $('enabled').checked, sensitivity: sens, autoHide: $('auto').checked,
+    enabled: $('enabled').checked, sensitivity: sens, autoHideOn: $('auto').checked,
     autoHideThreshold: Math.min(100, Math.max(60, Number($('thr').value) || 85))
   } });
 }
@@ -86,7 +86,12 @@ document.querySelectorAll('.tabs button').forEach((b) => {
 });
 document.querySelectorAll('#sens button').forEach((b) => { b.onclick = () => { setSens(b.dataset.v); saveSettings(); }; });
 $('enabled').onchange = saveSettings;
-$('auto').onchange = saveSettings;
+$('auto').onchange = () => {
+  if ($('auto').checked) { $('auto').checked = false; $('auto-warn').hidden = false; } // chỉ bật sau khi người dùng xác nhận rủi ro
+  else saveSettings();
+};
+$('warn-ok').onclick = () => { $('auto').checked = true; $('auto-warn').hidden = true; saveSettings(); };
+$('warn-cancel').onclick = () => { $('auto-warn').hidden = true; };
 $('thr').oninput = () => { $('thr-v').textContent = $('thr').value; };
 $('thr').onchange = saveSettings;
 $('clearlog').onclick = async () => { await chrome.storage.local.set({ autoLog: [] }); drawLog([]); };
