@@ -4,7 +4,7 @@ let user = AA.emptyUser();
 let sens = 'normal';
 
 async function load() {
-  const st = await chrome.storage.local.get(['settings', 'userRules', 'autoLog']);
+  const st = await chrome.storage.local.get(['settings', 'userRules', 'autoLog', 'autoErr']);
   const s = Object.assign({ enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85 }, st.settings);
   $('enabled').checked = s.enabled;
   $('auto').checked = !!s.autoHideOn;
@@ -17,6 +17,7 @@ async function load() {
   const log = (st.autoLog || []).map((x) => ({ t: x.t, score: x.score, why: x.why || '', host: x.host || '' }));
   if ((st.autoLog || []).some((x) => 'name' in x || 'snippet' in x)) await chrome.storage.local.set({ autoLog: log });
   drawLog(log);
+  drawErr(st.autoErr);
   draw();
 }
 
@@ -53,6 +54,12 @@ function draw() {
     li.append(span, b);
     ul.append(li);
   });
+}
+
+function drawErr(e) {
+  const n = $('auto-err');
+  n.hidden = !e;
+  if (e) n.textContent = 'Lần thử gần nhất không thành công: ' + e.reason;
 }
 
 function drawLog(l) {
@@ -123,5 +130,8 @@ $('import').onclick = () => {
 $('share').onclick = () => {
   if (user.blockDomains.length) chrome.tabs.create({ url: AA.shareIssueUrl(REPO, user.blockDomains) });
 };
-chrome.storage.onChanged.addListener((ch) => { if (ch.autoLog) drawLog(ch.autoLog.newValue || []); });
+chrome.storage.onChanged.addListener((ch) => {
+  if (ch.autoLog) drawLog(ch.autoLog.newValue || []);
+  if (ch.autoErr) drawErr(ch.autoErr.newValue);
+});
 load();
