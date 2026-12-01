@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Anti-Affiliate</title>
+<link rel="stylesheet" href="popup.css"></head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8.3-8 9-4.8-.7-8-4.5-8-9V6l8-3zM9 12l2 2 4-4"/></svg></div>
+  <div class="ttl"><b>Anti-Affiliate</b><span id="state">Đang bảo vệ</span></div>
+  <label class="sw" title="Bật/tắt tiện ích"><input type="checkbox" id="enabled"><i></i></label>
+</header>
+
+<section class="stats">
+  <div><b id="s-auto">0</b><span>Đã tự ẩn</span></div>
+  <div><b id="s-dom">0</b><span>Tên miền đã dạy</span></div>
+  <div><b id="s-fp">0</b><span>Nội dung mẫu</span></div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button data-tab="main" class="on">Chính</button>
+  <button data-tab="auto">Tự động ẩn</button>
+  <button data-tab="taught">Đã dạy</button>
+  <button data-tab="adv">Nâng cao</button>
+</nav>
+
+<main>
+  <section id="tab-main" class="pane on">
+    <h2>Độ nhạy</h2>
+    <div class="seg" id="sens">
+      <button data-v="light">Nhẹ</button><button data-v="normal">Vừa</button><button data-v="strong">Mạnh</button>
+    </div>
+    <p class="hint">Nhẹ: ít ẩn nhầm nhất. Mạnh: bắt nhiều hơn nhưng dễ nhầm hơn.</p>
+    <button class="primary" id="cleanup">Xem trước &amp; dọn bằng Facebook</button>
+    <p class="hint">Hiện danh sách spam trên trang, bạn xác nhận rồi mới ẩn/chặn bằng chính menu của Facebook.</p>
+  </section>
+
+  <section id="tab-auto" class="pane">
+    <div class="row">
+      <div><b>Tự bấm "Ẩn bình luận" của Facebook</b><p class="hint">Đang tắt mặc định. Chỉ chạy khi bạn tự bật. Bình luận spam vẫn được ẩn tại chỗ dù tắt mục này.</p></div>
+      <label class="sw"><input type="checkbox" id="auto"><i></i></label>
+    </div>
+    <div class="perk">
+      <b>Ưu điểm khi bật</b>
+      <p>Việc ẩn do chính Facebook ghi nhận, không chỉ nằm trong trình duyệt này. Nhiều khả năng bình luận đó cũng được ẩn khi bạn lướt trên điện thoại hoặc máy khác (chưa được Facebook xác nhận chính thức, bạn nên tự thử). Người bình luận không được báo.</p>
+    </div>
+    <div class="warn" id="auto-warn" hidden>
+      <b>Cảnh báo rủi ro</b>
+      <p>Tự động bấm nút trên Facebook thay bạn có thể vi phạm điều khoản của Facebook và có nguy cơ khiến tài khoản bị hạn chế. Bạn tự chịu trách nhiệm khi bật. Mặc định tính năng này luôn tắt.</p>
+      <div class="btns"><button class="secondary" id="warn-cancel">Huỷ</button><button class="danger" id="warn-ok">Tôi hiểu, bật</button></div>
+    </div>
+    <div class="row col">
+      <div class="between"><span>Ngưỡng điểm</span><b id="thr-v">85</b></div>
+      <input type="range" id="thr" min="60" max="100" step="1">
+    </div>
+    <p class="hint">Tối đa 30 lần mỗi lần tải trang. Muốn hiện lại: bấm ⋯ trên bình luận đã ẩn và dùng tuỳ chọn của Facebook.</p>
+    <div class="between"><h2>Nhật ký</h2><button class="ghost" id="clearlog">Xoá nhật ký</button></div>
+    <ul id="autolog" class="list"></ul>
+  </section>
+
+  <section id="tab-taught" class="pane">
+    <h2>Tên miền bạn đã dạy</h2>
+    <ul id="domains" class="chips"></ul>
+    <p class="hint" id="stats"></p>
+    <button class="secondary" id="share">Gửi đề xuất tên miền lên GitHub</button>
+    <p class="hint">Chỉ gửi tên miền (ẩn danh), không có nội dung bài hay tên người.</p>
+  </section>
+
+  <section id="tab-adv" class="pane">
+    <h2>Chẩn đoán</h2>
+    <button class="secondary" id="diag">Chẩn đoán (sao chép báo cáo)</button>
+    <h2>Nhập / xuất luật</h2>
+    <div class="btns"><button class="secondary" id="export">Xuất</button><button class="secondary" id="import">Nhập</button></div>
+    <textarea id="json" placeholder="Dán JSON để nhập, hoặc bấm Xuất"></textarea>
+  </section>
+</main>
+<script src="../core/normalize.js"></script><script src="../core/scorer.js"></script>
+<script src="../core/learn.js"></script><script src="popup.js"></script>
+</body></html>
