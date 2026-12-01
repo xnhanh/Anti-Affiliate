@@ -51,3 +51,6 @@ textarea { width: 100%; height: 90px; margin-top: 8px; padding: 8px; border-radi
 .warn { padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: var(--accent-bg); border: 1px solid var(--accent); }
 .warn p { margin: 4px 0 8px; font-size: 12px; } .warn[hidden] { display: none; }
 button.danger { flex: 1; padding: 10px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+
+.perk { padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: var(--card); border: 1px dashed var(--line); }
+.perk p { margin: 4px 0 0; color: var(--sub); font-size: 12px; }
