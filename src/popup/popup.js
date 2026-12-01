@@ -5,13 +5,14 @@ let sens = 'normal';
 
 async function load() {
   const st = await chrome.storage.local.get(['settings', 'userRules', 'autoLog', 'autoErr']);
-  const s = Object.assign({ enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85, allowOwnAffiliate: true }, st.settings);
+  const s = Object.assign({ enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85, autoPerMin: 3, autoPerHour: 30, autoPerDay: 100, autoGapMin: 6, autoGapMax: 15, allowOwnAffiliate: true }, st.settings);
   $('enabled').checked = s.enabled;
   $('auto').checked = !!s.autoHideOn;
   $('own').checked = s.allowOwnAffiliate !== false;
   $('thr').value = s.autoHideThreshold;
   $('thr-v').textContent = s.autoHideThreshold;
   $('thr-low').hidden = Number(s.autoHideThreshold) >= 80;
+  ['autoPerMin', 'autoPerHour', 'autoPerDay', 'autoGapMin', 'autoGapMax'].forEach((k) => { $(k).value = s[k]; });
   setSens(s.sensitivity);
   user = AA.sanitize(st.userRules);
   drawState();
@@ -81,11 +82,14 @@ function drawLog(l) {
 }
 
 async function save() { await chrome.storage.local.set({ userRules: user }); draw(); }
+const clamp = (id, d, lo, hi) => Math.min(hi, Math.max(lo, Number($(id).value) || d));
 async function saveSettings() {
   drawState();
   await chrome.storage.local.set({ settings: {
     enabled: $('enabled').checked, sensitivity: sens, autoHideOn: $('auto').checked, allowOwnAffiliate: $('own').checked,
-    autoHideThreshold: Math.min(100, Math.max(60, Number($('thr').value) || 85))
+    autoHideThreshold: Math.min(100, Math.max(60, Number($('thr').value) || 85)),
+    autoPerMin: clamp('autoPerMin', 3, 1, 10), autoPerHour: clamp('autoPerHour', 30, 1, 120), autoPerDay: clamp('autoPerDay', 100, 1, 400),
+    autoGapMin: clamp('autoGapMin', 6, 3, 120), autoGapMax: Math.max(clamp('autoGapMin', 6, 3, 120), clamp('autoGapMax', 15, 3, 300))
   } });
 }
 
@@ -106,6 +110,7 @@ $('warn-cancel').onclick = () => { $('auto-warn').hidden = true; };
 $('thr').oninput = () => { $('thr-v').textContent = $('thr').value; $('thr-low').hidden = Number($('thr').value) >= 80; };
 $('thr').onchange = saveSettings;
 $('own').onchange = saveSettings;
+['autoPerMin', 'autoPerHour', 'autoPerDay', 'autoGapMin', 'autoGapMax'].forEach((k) => { $(k).onchange = saveSettings; });
 $('clearlog').onclick = async () => { await chrome.storage.local.set({ autoLog: [] }); drawLog([]); };
 
 async function sendToTab(msg) {
