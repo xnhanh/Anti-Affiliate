@@ -178,7 +178,7 @@
     const res = AA.analyze(item, rules, user, { sensitivity: settings.sensitivity });
     info.set(article, { item, res });
     render(article, res, item);
-    if (settings.autoHideOn && article.dataset.aaKind === 'comment' && res.score >= settings.autoHideOnThreshold && !attempted.has(article)) {
+    if (settings.autoHideOn && article.dataset.aaKind === 'comment' && res.score >= settings.autoHideThreshold && !attempted.has(article)) {
       attempted.add(article);
       autoQueue.push(article);
       runAuto();
@@ -343,14 +343,18 @@
   const autoQueue = [];
   let autoRunning = false, autoDone = 0, autoFails = 0;
 
+  // Nhật ký chỉ lưu thời gian, điểm, lý do và tên miền khớp. Không lưu tên người hay nội dung bình luận.
   async function logAuto(i) {
     try {
       const st = await chrome.storage.local.get('autoLog');
       const l = st.autoLog || [];
-      l.unshift({
-        t: Date.now(), score: i.res.score, name: (i.item.authorName || '').slice(0, 40),
-        snippet: (i.item.text || i.item.links.join(' ')).replace(/\s+/g, ' ').slice(0, 60)
-      });
+      const hosts = Array.from(new Set(AA.extractUrls(i.item.text || '').concat(i.item.links || [])
+        .map((u) => AA.parseUrl(u)).filter(Boolean).map((p) => p.host)
+        .filter((h) => (rules.affiliateDomains || []).some((d) => AA.hostMatches(h, d.host)) ||
+          (rules.shorteners || []).some((d) => AA.hostMatches(h, d)) ||
+          (rules.storeHosts || []).some((d) => AA.hostMatches(h, d))))).slice(0, 2);
+      const why = Array.from(new Set(i.res.reasons.map(chipText))).slice(0, 2).join(' · ');
+      l.unshift({ t: Date.now(), score: i.res.score, why, host: hosts.join(', ') });
       await chrome.storage.local.set({ autoLog: l.slice(0, 100) });
     } catch (e) { /* bỏ qua */ }
   }
@@ -362,7 +366,7 @@
       if (autoDone >= 30 || autoFails >= 3) { autoQueue.length = 0; break; } // phanh an toàn mỗi lần tải trang
       const a = autoQueue.shift();
       const i = info.get(a);
-      if (!a.isConnected || !i || a.dataset.aaState === 'shown' || i.res.score < settings.autoHideOnThreshold) continue;
+      if (!a.isConnected || !i || a.dataset.aaState === 'shown' || i.res.score < settings.autoHideThreshold) continue;
       if (document.visibilityState !== 'visible') { autoQueue.unshift(a); await sleep(3000); continue; }
       a.dataset.aaState = 'shown';
       clearUi(a);
