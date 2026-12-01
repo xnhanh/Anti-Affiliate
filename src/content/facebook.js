@@ -1,7 +1,7 @@
 /* Adapter Facebook: tìm bài/bình luận, chấm điểm, làm mờ/ẩn, và cho người dùng dạy tiện ích. */
 (function () {
   const AA = self.AA;
-  const DEFAULTS = { enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85 };
+  const DEFAULTS = { enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85, allowOwnAffiliate: true };
   let rules = null, settings = DEFAULTS, user = AA.emptyUser();
   let timer = null;
 
@@ -167,6 +167,10 @@
     }
   }
 
+  function hasNativeLabel(article) {
+    return ownNodes(article, 'span, div[dir="auto"]').some((n) => n.children.length < 3 && AA.hasCommissionLabel(n.textContent));
+  }
+
   function process(article) {
     if (article.dataset.aaState === 'shown') return;
     if (!article.dataset.aaKind) article.dataset.aaKind = looksLikeComment(article) ? 'comment' : 'post';
@@ -175,7 +179,14 @@
     const key = hashKey(item.text) + '|' + item.links.length;
     if (article.dataset.aaKey === key) return;
     article.dataset.aaKey = key;
-    const res = AA.analyze(item, rules, user, { sensitivity: settings.sensitivity });
+    // Chừa đường kiếm cho người đăng: bài có nhãn hoa hồng của Facebook (kèm thẻ sản phẩm, link trong caption) thì giữ nguyên.
+    // Bình luận không bao giờ được miễn, vì ai cũng gõ được dòng chữ đó.
+    let res;
+    if (settings.allowOwnAffiliate !== false && article.dataset.aaKind !== 'comment' && hasNativeLabel(article)) {
+      res = { score: 0, action: 'keep', reasons: ['Tiếp thị liên kết do người đăng khai báo'], allowed: true };
+    } else {
+      res = AA.analyze(item, rules, user, { sensitivity: settings.sensitivity });
+    }
     info.set(article, { item, res });
     render(article, res, item);
     if (settings.autoHideOn && article.dataset.aaKind === 'comment' && res.score >= settings.autoHideThreshold && !attempted.has(article)) {

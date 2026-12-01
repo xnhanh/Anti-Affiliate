@@ -5,9 +5,10 @@ let sens = 'normal';
 
 async function load() {
   const st = await chrome.storage.local.get(['settings', 'userRules', 'autoLog', 'autoErr']);
-  const s = Object.assign({ enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85 }, st.settings);
+  const s = Object.assign({ enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85, allowOwnAffiliate: true }, st.settings);
   $('enabled').checked = s.enabled;
   $('auto').checked = !!s.autoHideOn;
+  $('own').checked = s.allowOwnAffiliate !== false;
   $('thr').value = s.autoHideThreshold;
   $('thr-v').textContent = s.autoHideThreshold;
   $('thr-low').hidden = Number(s.autoHideThreshold) >= 80;
@@ -83,7 +84,7 @@ async function save() { await chrome.storage.local.set({ userRules: user }); dra
 async function saveSettings() {
   drawState();
   await chrome.storage.local.set({ settings: {
-    enabled: $('enabled').checked, sensitivity: sens, autoHideOn: $('auto').checked,
+    enabled: $('enabled').checked, sensitivity: sens, autoHideOn: $('auto').checked, allowOwnAffiliate: $('own').checked,
     autoHideThreshold: Math.min(100, Math.max(60, Number($('thr').value) || 85))
   } });
 }
@@ -104,6 +105,7 @@ $('warn-ok').onclick = () => { $('auto').checked = true; $('auto-warn').hidden =
 $('warn-cancel').onclick = () => { $('auto-warn').hidden = true; };
 $('thr').oninput = () => { $('thr-v').textContent = $('thr').value; $('thr-low').hidden = Number($('thr').value) >= 80; };
 $('thr').onchange = saveSettings;
+$('own').onchange = saveSettings;
 $('clearlog').onclick = async () => { await chrome.storage.local.set({ autoLog: [] }); drawLog([]); };
 
 async function sendToTab(msg) {
