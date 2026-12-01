@@ -10,10 +10,13 @@ async function load() {
   $('auto').checked = !!s.autoHideOn;
   $('thr').value = s.autoHideThreshold;
   $('thr-v').textContent = s.autoHideThreshold;
+  $('thr-low').hidden = Number(s.autoHideThreshold) >= 80;
   setSens(s.sensitivity);
   user = AA.sanitize(st.userRules);
   drawState();
-  drawLog(st.autoLog || []);
+  const log = (st.autoLog || []).map((x) => ({ t: x.t, score: x.score, why: x.why || '', host: x.host || '' }));
+  if ((st.autoLog || []).some((x) => 'name' in x || 'snippet' in x)) await chrome.storage.local.set({ autoLog: log });
+  drawLog(log);
   draw();
 }
 
@@ -64,7 +67,7 @@ function drawLog(l) {
   }
   l.slice(0, 6).forEach((x) => {
     const li = document.createElement('li');
-    li.textContent = new Date(x.t).toLocaleTimeString('vi-VN') + ' · ' + x.score + ' điểm · ' + (x.name || '?') + ': ' + x.snippet;
+    li.textContent = new Date(x.t).toLocaleTimeString('vi-VN') + ' · ' + x.score + ' điểm' + (x.host ? ' · ' + x.host : '') + (x.why ? ' · ' + x.why : '');
     ul.append(li);
   });
 }
@@ -92,7 +95,7 @@ $('auto').onchange = () => {
 };
 $('warn-ok').onclick = () => { $('auto').checked = true; $('auto-warn').hidden = true; saveSettings(); };
 $('warn-cancel').onclick = () => { $('auto-warn').hidden = true; };
-$('thr').oninput = () => { $('thr-v').textContent = $('thr').value; };
+$('thr').oninput = () => { $('thr-v').textContent = $('thr').value; $('thr-low').hidden = Number($('thr').value) >= 80; };
 $('thr').onchange = saveSettings;
 $('clearlog').onclick = async () => { await chrome.storage.local.set({ autoLog: [] }); drawLog([]); };
 
