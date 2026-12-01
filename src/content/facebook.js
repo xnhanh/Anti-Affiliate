@@ -181,6 +181,7 @@
     if (settings.autoHideOn && article.dataset.aaKind === 'comment' && res.score >= settings.autoHideThreshold && !attempted.has(article)) {
       attempted.add(article);
       autoQueue.push(article);
+      autoState.queued++;
       runAuto();
     }
   }
@@ -359,11 +360,17 @@
     } catch (e) { /* bỏ qua */ }
   }
 
+  let autoState = { queued: 0, done: 0, fails: 0, last: '' };
+  async function setAutoErr(reason) {
+    autoState.last = reason;
+    try { await chrome.storage.local.set({ autoErr: reason ? { t: Date.now(), reason } : null }); } catch (e) { /* bỏ qua */ }
+  }
+
   async function runAuto() {
     if (autoRunning) return;
     autoRunning = true;
     while (autoQueue.length && settings.autoHideOn && settings.enabled) {
-      if (autoDone >= 30 || autoFails >= 3) { autoQueue.length = 0; break; } // phanh an toàn mỗi lần tải trang
+      if (autoDone >= 30 || autoFails >= 3) { if (autoFails >= 3) await setAutoErr('Đã dừng sau 3 lần thất bại liên tiếp: ' + autoState.last); autoQueue.length = 0; break; } // phanh an toàn mỗi lần tải trang
       const a = autoQueue.shift();
       const i = info.get(a);
       if (!a.isConnected || !i || a.dataset.aaState === 'shown' || i.res.score < settings.autoHideThreshold) continue;
@@ -373,10 +380,12 @@
       a.classList.remove('aa-collapsed');
       const r = await clickMenuItem(a, /^(ẩn bình luận|hide comment)/i);
       if (r === 'ok') {
-        autoDone++; autoFails = 0; a.dataset.aaAuto = '1'; a.dataset.aaHid = '1';
+        autoDone++; autoFails = 0; autoState.done++; a.dataset.aaAuto = '1'; a.dataset.aaHid = '1';
         await logAuto(i);
+        await setAutoErr('');
       } else {
-        autoFails++;
+        autoFails++; autoState.fails++;
+        await setAutoErr(r);
         delete a.dataset.aaState; delete a.dataset.aaKey; // lỗi: quay về làm mờ như cũ
         process(a);
       }
@@ -503,7 +512,14 @@
       anchors.push({ host: p.host, seen: !!a.dataset.aaSeen, article: art ? (i ? i.res.action + ':' + i.res.score : 'chưa chấm') : 'không có article', chain: chain(a) });
     });
     return {
-      v: '0.1', rules: !!rules, enabled: settings.enabled, sens: settings.sensitivity,
+      v: '0.1', build: '2026-12-01-diag',
+      auto: { on: !!settings.autoHideOn, thr: settings.autoHideThreshold, state: autoState, queue: autoQueue.length },
+      comments: arts.filter((a) => a.dataset.aaKind === 'comment').map((a) => {
+        const i = info.get(a);
+        const btns = ownNodes(a, '[role="button"], [aria-haspopup]').map((b) => (b.getAttribute('aria-label') || b.textContent || '').trim().split(/\s+/).slice(0, 4).join(' ')).filter(Boolean).slice(0, 8);
+        return { score: i ? i.res.score : null, hid: a.dataset.aaHid || '', state: a.dataset.aaState || '', auto: a.dataset.aaAuto || '', hasMore: !!findMoreButton(a), buttons: btns };
+      }),
+      rules: !!rules, enabled: settings.enabled, sens: settings.sensitivity,
       articles: arts.length, chamDiem: arts.filter((a) => info.has(a)).length,
       user: { chan: user.blockDomains.length, chanFp: user.blockFingerprints.length, choPhep: user.allowFingerprints.length, choPhepNguoi: user.allowAuthors.length },
       anchorsAffiliate: anchors
