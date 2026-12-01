@@ -107,3 +107,9 @@ test('dạy không chặn nguyên cả tên miền siêu thị', () => {
   const u = L.learnSpam(S.emptyUser(), { text: 'xem https://www.bachhoaxanh.com/a' }, rules);
   assert.deepEqual(u.blockDomains, []);
 });
+
+test('nhận diện nhãn hoa hồng của Facebook', () => {
+  assert.ok(S.hasCommissionLabel('Đủ điều kiện nhận tiền hoa hồng'));
+  assert.ok(S.hasCommissionLabel('Eligible to earn commission'));
+  assert.ok(!S.hasCommissionLabel('mua ngay nhé'));
+});

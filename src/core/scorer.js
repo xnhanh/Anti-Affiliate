@@ -110,5 +110,9 @@
     return { score, action, reasons, allowed: false };
   }
 
-  return { analyze, emptyUser, THRESHOLDS };
+  // Nhãn do chính Facebook gắn khi người đăng khai báo tiếp thị liên kết hợp lệ cho bài của họ.
+  const COMMISSION_RE = /(đủ điều kiện nhận tiền hoa hồng|eligible to earn (a )?commissions?)/i;
+  const hasCommissionLabel = (text) => COMMISSION_RE.test(String(text || '').normalize('NFC'));
+
+  return { analyze, emptyUser, THRESHOLDS, hasCommissionLabel };
 });
