@@ -51,6 +51,15 @@
       <input type="range" id="thr" min="60" max="100" step="1">
       <p class="hint low" id="thr-low" hidden>Ngưỡng thấp dễ ẩn nhầm. Khuyên dùng từ 80 trở lên.</p>
     </div>
+    <div class="row col">
+      <div class="between"><span>Giới hạn an toàn</span></div>
+      <label class="between">Tối đa mỗi phút <input type="number" id="autoPerMin" min="1" max="10"></label>
+      <label class="between">Tối đa mỗi giờ <input type="number" id="autoPerHour" min="1" max="120"></label>
+      <label class="between">Tối đa mỗi ngày <input type="number" id="autoPerDay" min="1" max="400"></label>
+      <label class="between">Nghỉ giữa các lần, từ (giây) <input type="number" id="autoGapMin" min="3" max="120"></label>
+      <label class="between">đến (giây) <input type="number" id="autoGapMax" min="3" max="300"></label>
+      <p class="hint">Chỉ chạy khi tab đang hiển thị và được chọn. Tự dừng 24 giờ nếu Facebook hiện cảnh báo hoặc xác minh.</p>
+    </div>
     <p class="hint">Tối đa 30 lần mỗi lần tải trang. Muốn hiện lại: bấm ⋯ trên bình luận đã ẩn và dùng tuỳ chọn của Facebook.</p>
     <div class="between"><h2>Nhật ký</h2><button class="ghost" id="clearlog">Xoá nhật ký</button></div>
     <p class="hint low" id="auto-err" hidden></p>

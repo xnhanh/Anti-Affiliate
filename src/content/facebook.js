@@ -1,7 +1,7 @@
 /* Adapter Facebook: tìm bài/bình luận, chấm điểm, làm mờ/ẩn, và cho người dùng dạy tiện ích. */
 (function () {
   const AA = self.AA;
-  const DEFAULTS = { enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85 };
+  const DEFAULTS = { enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85, autoPerMin: 3, autoPerHour: 30, autoPerDay: 100, autoGapMin: 6, autoGapMax: 15 };
   let rules = null, settings = DEFAULTS, user = AA.emptyUser();
   let timer = null;
 
@@ -366,6 +366,34 @@
     try { await chrome.storage.local.set({ autoErr: reason ? { t: Date.now(), reason } : null }); } catch (e) { /* bỏ qua */ }
   }
 
+  /* Giới hạn an toàn: giãn nhịp, trần theo phút/giờ/ngày, chỉ chạy khi người dùng đang xem, tự dừng khi Facebook cảnh báo. */
+  const WARN_RE = /(tạm thời bị chặn|bị giới hạn|hạn chế (tính năng|hoạt động)|temporarily (blocked|restricted)|we limit how often|checkpoint|xác nhận (danh tính|bạn là)|confirm (your identity|you're human)|suspicious|hoạt động bất thường)/i;
+  const lim = (k, d, lo, hi) => Math.min(hi, Math.max(lo, Number(settings[k]) || d));
+  async function readHist() {
+    try { const st = await chrome.storage.local.get(['autoHist', 'autoPause']); return { hist: (st.autoHist || []).filter((t) => Date.now() - t < 864e5), pause: st.autoPause || 0 }; }
+    catch (e) { return { hist: [], pause: 0 }; }
+  }
+  // Trả về số mili giây phải chờ trước lần ẩn kế tiếp (0 nếu được phép).
+  function waitNeeded(hist) {
+    const now = Date.now();
+    const rules2 = [[6e4, lim('autoPerMin', 3, 1, 10)], [36e5, lim('autoPerHour', 30, 1, 120)], [864e5, lim('autoPerDay', 100, 1, 400)]];
+    let w = 0;
+    for (const [span, max] of rules2) {
+      const inSpan = hist.filter((t) => now - t < span).sort((a, b) => a - b);
+      if (inSpan.length >= max) w = Math.max(w, inSpan[inSpan.length - max] + span - now);
+    }
+    return w;
+  }
+  function facebookWarning() {
+    const d = document.querySelector('[role="dialog"], [role="alertdialog"]');
+    return !!(d && WARN_RE.test((d.innerText || '').slice(0, 600))) || /checkpoint/i.test(location.pathname);
+  }
+  const jitter = () => {
+    const lo = lim('autoGapMin', 6, 3, 120), hi = Math.max(lo, lim('autoGapMax', 15, 3, 300));
+    return (lo + Math.random() * (hi - lo)) * 1000;
+  };
+  const watching = () => document.visibilityState === 'visible' && document.hasFocus();
+
   async function runAuto() {
     if (autoRunning) return;
     autoRunning = true;
@@ -374,12 +402,25 @@
       const a = autoQueue.shift();
       const i = info.get(a);
       if (!a.isConnected || !i || a.dataset.aaState === 'shown' || i.res.score < settings.autoHideThreshold) continue;
-      if (document.visibilityState !== 'visible') { autoQueue.unshift(a); await sleep(3000); continue; }
+      if (!watching()) { autoQueue.unshift(a); await sleep(3000); continue; }
+      const hs = await readHist();
+      if (hs.pause > Date.now()) { await setAutoErr('Tự động ẩn đang tạm nghỉ đến ' + new Date(hs.pause).toLocaleTimeString('vi-VN') + ' sau cảnh báo của Facebook'); autoQueue.length = 0; break; }
+      if (facebookWarning()) {
+        try { await chrome.storage.local.set({ autoPause: Date.now() + 864e5 }); } catch (e) { /* bỏ qua */ }
+        await setAutoErr('Facebook đang hiện cảnh báo/xác minh. Đã tạm dừng tự động ẩn 24 giờ; hãy xử lý cảnh báo rồi bật lại.');
+        autoQueue.length = 0; break;
+      }
+      const need = waitNeeded(hs.hist);
+      if (need > 0) {
+        if (need > 3 * 6e4) { await setAutoErr('Đã chạm giới hạn an toàn, sẽ ẩn tiếp sau ' + Math.ceil(need / 6e4) + ' phút.'); autoQueue.length = 0; break; }
+        autoQueue.unshift(a); await sleep(need + 500); continue;
+      }
       a.dataset.aaState = 'shown';
       clearUi(a);
       a.classList.remove('aa-collapsed');
       const r = await clickMenuItem(a, /^(ẩn bình luận|hide comment)/i);
       if (r === 'ok') {
+        try { const h = await readHist(); h.hist.push(Date.now()); await chrome.storage.local.set({ autoHist: h.hist }); } catch (e) { /* bỏ qua */ }
         autoDone++; autoFails = 0; autoState.done++; a.dataset.aaAuto = '1'; a.dataset.aaHid = '1';
         await logAuto(i);
         await setAutoErr('');
@@ -389,7 +430,8 @@
         delete a.dataset.aaState; delete a.dataset.aaKey; // lỗi: quay về làm mờ như cũ
         process(a);
       }
-      await sleep(3500);
+      await sleep(jitter());
+      if (facebookWarning()) { try { await chrome.storage.local.set({ autoPause: Date.now() + 864e5 }); } catch (e) { /* bỏ qua */ } await setAutoErr('Facebook đang hiện cảnh báo/xác minh. Đã tạm dừng tự động ẩn 24 giờ.'); autoQueue.length = 0; break; }
     }
     autoRunning = false;
   }
