@@ -3,6 +3,7 @@
   "name": "Anti-Affiliate",
   "version": "0.1.0",
   "description": "Làm mờ/ẩn spam tiếp thị liên kết trên mạng xã hội. Bạn có thể dạy tiện ích để nó mạnh hơn.",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
   "permissions": ["storage"],
   "background": { "service_worker": "src/background.js" },
   "content_scripts": [
@@ -13,5 +14,5 @@
       "run_at": "document_idle"
     }
   ],
-  "action": { "default_title": "Anti-Affiliate", "default_popup": "src/popup/popup.html" }
+  "action": { "default_title": "Anti-Affiliate", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }, "default_popup": "src/popup/popup.html" }
 }
