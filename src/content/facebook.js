@@ -214,6 +214,27 @@
   }
 
   // Mỗi khu bình luận (theo bài đăng chứa nó) chỉ có đúng MỘT bảng, đặt ở đầu tổ tiên chung của các bình luận.
+  const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Thu gọn/mở bình luận có animation (fade + co chiều cao); tôn trọng prefers-reduced-motion.
+  function setCollapsed(a, collapse) {
+    if (collapse === a.classList.contains('aa-collapsed') || collapse === a.classList.contains('aa-collapsing')) return;
+    clearTimeout(a._aaT);
+    if (!collapse) {
+      a.classList.remove('aa-collapsing', 'aa-collapsed');
+      a.style.maxHeight = '';
+      if (!reduceMotion()) { a.classList.add('aa-reveal'); a._aaT = setTimeout(() => a.classList.remove('aa-reveal'), 300); }
+      return;
+    }
+    if (reduceMotion() || !a.offsetHeight) { a.classList.add('aa-collapsed'); return; }
+    a.style.maxHeight = a.offsetHeight + 'px';
+    void a.offsetHeight;
+    a.classList.add('aa-collapsing');
+    a.style.maxHeight = '0px';
+    a._aaT = setTimeout(() => {
+      a.classList.remove('aa-collapsing'); a.style.maxHeight = ''; a.classList.add('aa-collapsed');
+    }, 280);
+  }
+
   function layoutBanners() {
     const sections = new Map();
     document.querySelectorAll('div[role="article"][data-aa-kind="comment"]').forEach((a) => {
@@ -253,7 +274,7 @@
       if (parent && (b.parentElement !== parent || b.nextSibling !== before)) parent.insertBefore(b, before);
 
       g.hidden.forEach((a) => {
-        a.classList.toggle('aa-collapsed', !open);
+        setCollapsed(a, !open);
         a.classList.toggle('aa-spamshown', open);
         if (open && !a.dataset.aaFlagged) { a.dataset.aaFlagged = '1'; a.querySelectorAll(':scope > .aa-teach').forEach((n) => n.remove()); addTeach(a); }
         if (!open && a.dataset.aaFlagged) { delete a.dataset.aaFlagged; a.querySelectorAll(':scope > .aa-teach').forEach((n) => n.remove()); }
