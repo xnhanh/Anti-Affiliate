@@ -46,7 +46,8 @@
     article.querySelectorAll('.aa-notice').forEach((n) => { if (own(n)) n.remove(); });
     article.querySelectorAll('.aa-x').forEach((n) => { if (own(n)) n.classList.remove('aa-x'); });
     delete article.dataset.aaHid;
-    article.classList.remove('aa-flag', 'aa-hidden', 'aa-comment', 'aa-collapsed');
+    clearTimeout(article._aaT); article.style.maxHeight = '';
+    article.classList.remove('aa-flag', 'aa-hidden', 'aa-comment', 'aa-collapsed', 'aa-collapsing', 'aa-reveal');
   }
 
   const SVG = 'http://www.w3.org/2000/svg';
@@ -217,7 +218,8 @@
   const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Thu gọn/mở bình luận có animation (fade + co chiều cao); tôn trọng prefers-reduced-motion.
   function setCollapsed(a, collapse) {
-    if (collapse === a.classList.contains('aa-collapsed') || collapse === a.classList.contains('aa-collapsing')) return;
+    const isCol = a.classList.contains('aa-collapsed') || a.classList.contains('aa-collapsing');
+    if (collapse === isCol) return;
     clearTimeout(a._aaT);
     if (!collapse) {
       a.classList.remove('aa-collapsing', 'aa-collapsed');
