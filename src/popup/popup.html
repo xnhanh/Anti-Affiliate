@@ -7,6 +7,7 @@
   <div class="ttl"><b>Anti-Affiliate</b><span id="state">Đang bảo vệ</span></div>
   <label class="sw" title="Bật/tắt tiện ích"><input type="checkbox" id="enabled"><i></i></label>
 </header>
+<p class="hint warn" id="health-warn" hidden></p>
 
 <section class="stats">
   <div><b id="s-auto">0</b><span>Đã tự ẩn</span></div>
@@ -83,7 +84,8 @@
 
   <section id="tab-adv" class="pane">
     <h2>Chẩn đoán</h2>
-    <button class="secondary" id="diag">Chẩn đoán (sao chép báo cáo)</button>
+    <button class="secondary" id="diag">Chẩn đoán: sao chép báo cáo và mở trang báo lỗi</button>
+    <p class="hint">Báo cáo chỉ chứa cấu trúc trang và số liệu, không có nội dung bài hay tên người.</p>
     <h2>Nhập / xuất luật</h2>
     <div class="btns"><button class="secondary" id="export">Xuất</button><button class="secondary" id="import">Nhập</button></div>
     <textarea id="json" placeholder="Dán JSON để nhập, hoặc bấm Xuất"></textarea>

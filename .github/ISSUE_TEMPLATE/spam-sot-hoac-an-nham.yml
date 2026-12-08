@@ -1,0 +1,26 @@
+name: Spam bị sót hoặc ẩn nhầm
+description: Một nội dung lẽ ra phải bị ẩn mà không bị, hoặc bị ẩn nhầm
+labels: ["độ chính xác"]
+body:
+  - type: dropdown
+    id: loai
+    attributes:
+      label: Tình huống
+      options: ["Spam bị sót (không bị ẩn)", "Bài thường bị ẩn nhầm"]
+    validations: { required: true }
+  - type: textarea
+    id: mota
+    attributes:
+      label: Mô tả
+      description: Nội dung trông như thế nào (chép lại đoạn chữ chính, không kèm tên hay thông tin cá nhân của người khác). Nếu có link, chỉ cần tên miền.
+    validations: { required: true }
+  - type: dropdown
+    id: vitri
+    attributes:
+      label: Xuất hiện ở đâu
+      options: ["Bài trên bảng tin", "Bình luận", "Reels", "Khác"]
+  - type: input
+    id: dobay
+    attributes:
+      label: Mức độ nhạy đang chọn
+      placeholder: Chặt / Vừa / Nhẹ

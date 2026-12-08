@@ -4,7 +4,7 @@ let user = AA.emptyUser();
 let sens = 'normal';
 
 async function load() {
-  const st = await chrome.storage.local.get(['settings', 'userRules', 'autoLog', 'autoErr']);
+  const st = await chrome.storage.local.get(['settings', 'userRules', 'autoLog', 'autoErr', 'health']);
   const s = Object.assign({ enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85, autoPerMin: 3, autoPerHour: 30, autoPerDay: 100, autoGapMin: 6, autoGapMax: 15, allowOwnAffiliate: true }, st.settings);
   $('enabled').checked = s.enabled;
   $('auto').checked = !!s.autoHideOn;
@@ -20,6 +20,7 @@ async function load() {
   if ((st.autoLog || []).some((x) => 'name' in x || 'snippet' in x)) await chrome.storage.local.set({ autoLog: log });
   drawLog(log);
   drawErr(st.autoErr);
+  drawHealth(st.health);
   draw();
 }
 
@@ -62,6 +63,12 @@ function drawErr(e) {
   const n = $('auto-err');
   n.hidden = !e;
   if (e) n.textContent = 'Lần thử gần nhất không thành công: ' + e.reason;
+}
+
+function drawHealth(h) {
+  const n = $('health-warn');
+  n.hidden = !h;
+  if (h) n.textContent = 'Không nhận diện được bài/bình luận trên trang này (mã: ' + h.reason + '). Có thể Facebook vừa đổi giao diện. Vào tab nâng cao, bấm "Chẩn đoán" rồi gửi báo cáo lên GitHub.';
 }
 
 function drawLog(l) {
@@ -127,7 +134,8 @@ $('diag').onclick = async () => {
     $('json').value = JSON.stringify(r, null, 1);
     $('json').select();
     document.execCommand('copy');
-    $('diag').textContent = 'Đã sao chép, hãy dán cho mình';
+    $('diag').textContent = 'Đã sao chép. Dán vào trang báo lỗi vừa mở';
+    chrome.tabs.create({ url: 'https://github.com/' + REPO + '/issues/new?template=bao-loi-nhan-dien.yml' });
   } catch (e) { $('diag').textContent = 'Hãy mở trang Facebook rồi thử lại'; }
 };
 $('export').onclick = () => { $('json').value = JSON.stringify(user); };
@@ -140,5 +148,6 @@ $('share').onclick = () => {
 chrome.storage.onChanged.addListener((ch) => {
   if (ch.autoLog) drawLog(ch.autoLog.newValue || []);
   if (ch.autoErr) drawErr(ch.autoErr.newValue);
+  if (ch.health) drawHealth(ch.health.newValue);
 });
 load();

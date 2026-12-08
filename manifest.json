@@ -9,7 +9,7 @@
   "content_scripts": [
     {
       "matches": ["https://www.facebook.com/*", "https://web.facebook.com/*", "https://m.facebook.com/*"],
-      "js": ["src/core/normalize.js", "src/core/scorer.js", "src/core/learn.js", "src/content/facebook.js"],
+      "js": ["src/core/normalize.js", "src/core/scorer.js", "src/core/learn.js", "src/content/selectors.js", "src/content/facebook.js"],
       "css": ["src/content/content.css"],
       "run_at": "document_idle"
     }

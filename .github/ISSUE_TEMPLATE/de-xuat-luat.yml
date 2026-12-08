@@ -1,0 +1,17 @@
+name: Đề xuất luật
+description: Tên miền hoặc tham số affiliate mới
+labels: ["luật"]
+body:
+  - type: textarea
+    id: luat
+    attributes:
+      label: Tên miền hoặc tham số đề xuất
+      description: Mỗi dòng một mục.
+      placeholder: "- `example.vn`\n- tham số `aff_id`"
+    validations: { required: true }
+  - type: textarea
+    id: vidu
+    attributes:
+      label: Ví dụ minh hoạ
+      description: Một link ví dụ (đã xoá thông tin cá nhân) cho thấy mục này dùng cho affiliate chứ không phải trang bán hàng thông thường.
+    validations: { required: true }

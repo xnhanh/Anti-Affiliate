@@ -1,19 +1,23 @@
 /* Adapter Facebook: tìm bài/bình luận, chấm điểm, làm mờ/ẩn, và cho người dùng dạy tiện ích. */
 (function () {
   const AA = self.AA;
+  const SEL = AA.SEL;
   const DEFAULTS = { enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85, autoPerMin: 3, autoPerHour: 30, autoPerDay: 100, autoGapMin: 6, autoGapMax: 15, allowOwnAffiliate: true };
   let rules = null, settings = DEFAULTS, user = AA.emptyUser();
   let timer = null;
+  const ART = SEL.LIST.article.join(', ');
+  const ART_OR_LOOSE = ART + ', [data-aa-loose]';
 
   const hashKey = (s) => String(AA.fingerprint(s).join(',') + '|' + s.length);
 
   const info = new WeakMap();
 
+  // selector: chuỗi CSS, hoặc danh sách phần tử đã tìm sẵn (từ selectors.js).
   function ownNodes(article, selector) {
-    const isArticle = article.matches('[role="article"]');
-    return Array.from(article.querySelectorAll(selector)).filter((n) => {
+    const isArticle = SEL.isArticle(article);
+    return (typeof selector === 'string' ? Array.from(article.querySelectorAll(selector)) : selector).filter((n) => {
       if (n.closest('.aa-ui')) return false;
-      const inner = n.closest('[role="article"]');
+      const inner = SEL.closestArticle(n);
       return isArticle ? inner === article : !(inner && article.contains(inner));
     });
   }
@@ -25,7 +29,7 @@
   }
 
   function readItem(article) {
-    const text = ownNodes(article, 'div[dir="auto"], span[dir="auto"]').map((n) => n.innerText).join('\n');
+    const text = ownNodes(article, SEL.textNodes(article)).map((n) => n.innerText).join('\n');
     const links = ownNodes(article, 'a[href]').map((a) => a.href);
     // Tác giả: liên kết đầu tiên trong tiêu đề, nếu không có thì liên kết hồ sơ đầu tiên.
     const a = authorAnchorOf(article);
@@ -41,7 +45,7 @@
   }
 
   function clearUi(article) {
-    const own = (n) => n.closest('[role="article"], [data-aa-loose]') === article;
+    const own = (n) => n.closest(ART_OR_LOOSE) === article;
     article.querySelectorAll(':scope > .aa-ui').forEach((n) => n.remove());
     article.querySelectorAll('.aa-notice').forEach((n) => { if (own(n)) n.remove(); });
     article.querySelectorAll('.aa-x').forEach((n) => { if (own(n)) n.classList.remove('aa-x'); });
@@ -127,8 +131,8 @@
 
   // Bình luận: lồng trong bài, thấp, hoặc có nút "Trả lời" (bình luận có thẻ xem trước có thể rất cao).
   function looksLikeComment(article) {
-    if (article.parentElement.closest('[role="article"]') || article.offsetHeight < 170) return true;
-    return ownNodes(article, '[role="button"]').some((b) => /^(trả lời|reply)$/i.test(b.textContent.trim()));
+    if (SEL.closestArticle(article.parentElement) || article.offsetHeight < 170) return true;
+    return ownNodes(article, '[role="button"]').some((b) => SEL.LABEL.replyButton.test(b.textContent.trim()));
   }
 
   function render(article, res, item) {
@@ -168,7 +172,7 @@
   }
 
   function hasNativeLabel(article) {
-    return ownNodes(article, 'span, div[dir="auto"]').some((n) => n.children.length < 3 && AA.hasCommissionLabel(n.textContent));
+    return ownNodes(article, 'span, div[dir="auto"], div[lang]').some((n) => n.children.length < 3 && AA.hasCommissionLabel(n.textContent));
   }
 
   function process(article) {
@@ -237,13 +241,13 @@
 
   function layoutBanners() {
     const sections = new Map();
-    document.querySelectorAll('div[role="article"][data-aa-kind="comment"]').forEach((a) => {
-      const key = a.parentElement.closest('div[role="article"][data-aa-kind="post"]') || document.body;
+    document.querySelectorAll(ART + '[data-aa-kind="comment"]').forEach((a) => {
+      const key = a.parentElement.closest(ART + '[data-aa-kind="post"]') || document.body;
       let g = sections.get(key);
       if (!g) { g = { top: [], hidden: [], total: 0 }; sections.set(key, g); }
       g.total++;
       if (a.dataset.aaHid === '1') g.hidden.push(a);
-      if (!a.parentElement.closest('div[role="article"][data-aa-kind="comment"]')) g.top.push(a);
+      if (!a.parentElement.closest(ART + '[data-aa-kind="comment"]')) g.top.push(a);
     });
     const used = new Set();
     sections.forEach((g, key) => {
@@ -265,7 +269,7 @@
 
       let lca = commonAncestor(g.top);
       let parent, before;
-      if (!lca || lca === document.body || g.top.includes(lca) || lca.matches('div[role="article"]')) {
+      if (!lca || lca === document.body || g.top.includes(lca) || SEL.isArticle(lca)) {
         const w = wrapperOf(g.top[0]); // chỉ một bình luận (hoặc không tìm được khung chung)
         parent = w.parentElement; before = w;
       } else {
@@ -285,24 +289,42 @@
 
   function scan() {
     if (!rules || !settings.enabled) return;
-    document.querySelectorAll('div[role="article"]').forEach(process);
+    SEL.articles(document).forEach(process);
     scanLooseLinks();
     layoutBanners();
+    checkHealth();
   }
 
-  // Dự phòng: link affiliate nằm ngoài [role="article"] (cấu trúc bình luận Reels có thể khác).
+  // Tự phát hiện khi Facebook đổi cấu trúc: nhiều lần quét liên tiếp mà không nhận ra bài/bình luận nào.
+  // Chỉ lưu mã lý do (không chứa nội dung trang) để popup báo cho người dùng.
+  let badScans = 0, lastHealth = 'ok';
+  function currentHealth() {
+    const arts = SEL.articles(document);
+    const h = SEL.health(document, { withText: arts.filter((a) => info.has(a)).length });
+    return { h, arts: arts.length };
+  }
+  function checkHealth() {
+    const { h } = currentHealth();
+    badScans = h.ok ? 0 : badScans + 1;
+    const reason = badScans >= 5 ? h.reason : 'ok';
+    if (reason === lastHealth) return;
+    lastHealth = reason;
+    try { chrome.storage.local.set({ health: reason === 'ok' ? null : { t: Date.now(), reason } }); } catch (e) { /* bỏ qua */ }
+  }
+
+  // Dự phòng: link affiliate nằm ngoài khung bài/bình luận (cấu trúc bình luận Reels có thể khác).
   function scanLooseLinks() {
     document.querySelectorAll('a[href]').forEach((a) => {
       if (a.dataset.aaSeen || a.closest('.aa-ui')) return;
       a.dataset.aaSeen = '1';
-      const art = a.closest('[role="article"]');
+      const art = SEL.closestArticle(a);
       if (art) return;
       const p = AA.parseUrl(a.href);
       if (!p) return;
       const hit = (rules.affiliateDomains || []).some((d) => AA.hostMatches(p.host, d.host) && d.weight >= 40) ||
         (rules.affiliateParams || []).some((k) => k in p.params);
       if (!hit) return;
-      const box = a.closest('li, [aria-label*="luận"], [aria-label*="omment"]');
+      const box = a.closest(SEL.LIST.looseBox.join(', '));
       if (!box || box.dataset.aaLoose) return;
       if (box.innerText.length > 800 || box.offsetHeight > 500) return;
       box.dataset.aaLoose = '1';
@@ -316,7 +338,7 @@
   }
 
   function resetAll() {
-    document.querySelectorAll('div[role="article"], [data-aa-loose]').forEach((a) => {
+    document.querySelectorAll(ART_OR_LOOSE).forEach((a) => {
       delete a.dataset.aaKey; delete a.dataset.aaState; delete a.dataset.aaFlagged; delete a.dataset.aaKind; clearUi(a);
     });
     scan();
@@ -327,7 +349,7 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   function flaggedItems() {
-    return Array.from(document.querySelectorAll('div[role="article"], [data-aa-loose]')).filter((a) => {
+    return Array.from(document.querySelectorAll(ART_OR_LOOSE)).filter((a) => {
       const i = info.get(a);
       return i && i.res.action !== 'keep' && a.dataset.aaState !== 'shown';
     }).map((a) => Object.assign({ article: a }, info.get(a)));
@@ -338,13 +360,7 @@
   }
 
   function findMoreButton(article) {
-    const btns = ownNodes(article, '[role="button"][aria-label], [aria-haspopup]');
-    const good = btns.filter((b) => {
-      const l = (b.getAttribute('aria-label') || '').toLowerCase();
-      return !/thích|trả lời|like|reply|phản hồi|chia sẻ|share/.test(l);
-    });
-    return good.find((b) => /(tuỳ|tùy|lựa) chọn|hành động|thêm|more|option|action|ẩn|báo cáo|hide|report/i.test(b.getAttribute('aria-label') || '')) ||
-      good.find((b) => b.getAttribute('aria-haspopup')) || null;
+    return SEL.moreButton(ownNodes(article, SEL.moreCandidates(article)));
   }
 
   async function waitFor(fn, ms) {
@@ -360,7 +376,7 @@
     const more = findMoreButton(article);
     if (!more) return 'Không tìm thấy nút ⋯ của Facebook';
     more.click();
-    const item = await waitFor(() => Array.from(document.querySelectorAll('[role="menuitem"]'))
+    const item = await waitFor(() => SEL.menuItems(document)
       .find((m) => re.test((m.innerText || '').trim())), 2500);
     if (!item) {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -417,7 +433,7 @@
     return w;
   }
   function facebookWarning() {
-    const d = document.querySelector('[role="dialog"], [role="alertdialog"]');
+    const d = SEL.dialog(document);
     return !!(d && WARN_RE.test((d.innerText || '').slice(0, 600))) || /checkpoint/i.test(location.pathname);
   }
   const jitter = () => {
@@ -575,18 +591,18 @@
 
   // Báo cáo chẩn đoán: không chứa nội dung/tên, chỉ cấu trúc và trạng thái.
   function diagnose() {
-    const arts = Array.from(document.querySelectorAll('div[role="article"]'));
+    const arts = SEL.articles(document);
     const anchors = [];
     document.querySelectorAll('a[href]').forEach((a) => {
       if (anchors.length >= 10 || a.closest('.aa-ui')) return;
       const p = AA.parseUrl(a.href);
       if (!p || !(rules.affiliateDomains || []).some((d) => AA.hostMatches(p.host, d.host))) return;
-      const art = a.closest('[role="article"]');
+      const art = SEL.closestArticle(a);
       const i = art && info.get(art);
       anchors.push({ host: p.host, seen: !!a.dataset.aaSeen, article: art ? (i ? i.res.action + ':' + i.res.score : 'chưa chấm') : 'không có article', chain: chain(a) });
     });
     return {
-      v: '0.1', build: '2026-12-01-diag',
+      v: '0.1', build: '2026-12-01-diag', health: currentHealth().h.reason, badScans,
       auto: { on: !!settings.autoHideOn, thr: settings.autoHideThreshold, state: autoState, queue: autoQueue.length },
       comments: arts.filter((a) => a.dataset.aaKind === 'comment').map((a) => {
         const i = info.get(a);
