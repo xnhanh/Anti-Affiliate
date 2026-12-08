@@ -13,7 +13,7 @@ Tiện ích trình duyệt (Chrome/Edge, Manifest V3) giúp ẩn bớt **spam ti
 - **Dạy tiện ích:** bấm biểu tượng khiên trên bình luận để đánh dấu "spam" hoặc "không phải spam". Tiện ích học tên miền và nội dung tương tự, lưu ngay trên máy bạn.
 - **Ba mức độ nhạy:** Nhẹ (ít ẩn nhầm nhất), Vừa, Mạnh (bắt nhiều hơn nhưng dễ nhầm hơn).
 - **Nhận diện chữ bị lách:** ví dụ `sh0pee`, ký tự ẩn, chữ cái giống nhau từ bảng chữ khác, và link bọc qua `l.facebook.com`.
-- **Tự động "Ẩn bình luận" của Facebook** với bình luận rất đáng ngờ: **tắt mặc định**, chỉ chạy khi bạn tự bật trong popup. Có cảnh báo rủi ro, chỉnh được ngưỡng, giới hạn số lần theo phút/giờ/ngày, tự dừng 24 giờ khi Facebook hiện cảnh báo, và có nhật ký.
+- **Tự động "Ẩn bình luận" của Facebook** với bình luận rất đáng ngờ: **tắt mặc định**, chỉ chạy khi bạn tự bật trong popup. **Cảnh báo:** tính năng này có thể vi phạm điều khoản của Facebook và khiến tài khoản bị hạn chế (xem [Lưu ý khi dùng](#lưu-ý-khi-dùng)). Có cảnh báo rủi ro ngay trong popup, chỉnh được ngưỡng, giới hạn số lần theo phút/giờ/ngày, tự dừng 24 giờ khi Facebook hiện cảnh báo, và có nhật ký.
 - **Dọn có xem trước:** liệt kê những gì sẽ bị ẩn/chặn, bạn xác nhận rồi mới thực hiện bằng chính menu của Facebook.
 
 ## Minh bạch: tiện ích dùng gì trên máy bạn
@@ -25,6 +25,8 @@ Tiện ích trình duyệt (Chrome/Edge, Manifest V3) giúp ẩn bớt **spam ti
 | Gửi dữ liệu ra ngoài | Không. Mã nguồn không có lời gọi mạng nào để gửi nội dung đi; tệp luật được đọc từ chính gói cài đặt. |
 | Lưu trữ cục bộ | Cài đặt, luật bạn đã dạy (tên miền, mẫu nội dung) và nhật ký tự ẩn. Nhật ký chỉ có thời gian, điểm, lý do và tên miền khớp, không có tên người hay nội dung bình luận. Xoá được trong popup. |
 | Nút "Gửi đề xuất tên miền" | Mở sẵn một issue GitHub chỉ chứa **tên miền** do bạn tự xem. Bạn bấm gửi thì mới gửi. |
+
+Chi tiết xem [`PRIVACY.md`](PRIVACY.md).
 
 Bạn không cần tin lời mình: toàn bộ mã khoảng 1.000 dòng, tìm `fetch` và `chrome.storage` trong `src/` là thấy hết. Phát hiện chỗ nào chưa đúng với mô tả này, xin mở issue.
 
@@ -69,7 +71,7 @@ Không cần cài thêm gì để dùng. Node 20+ chỉ cần nếu bạn muốn
 
 ## Đóng góp
 
-Xem hướng dẫn chi tiết ở [`CONTRIBUTING.md`](CONTRIBUTING.md). Mọi đóng góp đều được hoan nghênh, nhất là:
+Xem hướng dẫn chi tiết ở [`CONTRIBUTING.md`](CONTRIBUTING.md). Báo lỗi bảo mật xem [`SECURITY.md`](SECURITY.md). Mọi đóng góp đều được hoan nghênh, nhất là:
 
 - **Báo spam bị sót hoặc ẩn nhầm:** mở issue, mô tả tình huống (không đính kèm thông tin cá nhân của người khác).
 - **Đề xuất tên miền/tham số affiliate** mới qua issue hoặc pull request vào `rules/default-rules.json`, kèm ví dụ minh hoạ.
