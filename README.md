@@ -69,7 +69,7 @@ Không cần cài thêm gì để dùng. Node 20+ chỉ cần nếu bạn muốn
 
 ## Đóng góp
 
-Mọi đóng góp đều được hoan nghênh, nhất là:
+Xem hướng dẫn chi tiết ở [`CONTRIBUTING.md`](CONTRIBUTING.md). Mọi đóng góp đều được hoan nghênh, nhất là:
 
 - **Báo spam bị sót hoặc ẩn nhầm:** mở issue, mô tả tình huống (không đính kèm thông tin cá nhân của người khác).
 - **Đề xuất tên miền/tham số affiliate** mới qua issue hoặc pull request vào `rules/default-rules.json`, kèm ví dụ minh hoạ.
@@ -81,7 +81,7 @@ Mọi đóng góp đều được hoan nghênh, nhất là:
 manifest.json     khai báo tiện ích
 rules/            danh sách luật mặc định (dữ liệu)
 src/core/         xử lý dùng chung (chuẩn hoá chữ, chấm điểm, học)
-src/content/      phần chạy trong trang Facebook
+src/content/      phần chạy trong trang Facebook (selectors.js gom mọi selector)
 src/popup/        giao diện popup
 tests/            kiểm thử tự động
 ```

@@ -56,3 +56,4 @@ button.danger { flex: 1; padding: 10px; border-radius: 10px; border: 0; backgrou
 .perk p { margin: 4px 0 0; color: var(--sub); font-size: 12px; }
 
 .hint.low { color: var(--accent); } .hint.low[hidden] { display: none; }
+.warn { margin: 8px 12px; padding: 8px 10px; border-radius: 8px; background: #fff4e5; color: #8a4b00; font-size: 12px; line-height: 1.4; }

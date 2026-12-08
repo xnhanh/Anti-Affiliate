@@ -1,0 +1,22 @@
+name: Báo lỗi nhận diện (Facebook đổi giao diện)
+description: Tiện ích không còn nhận ra bài hoặc bình luận
+labels: ["facebook-selector"]
+body:
+  - type: markdown
+    attributes:
+      value: Trong popup, tab nâng cao, bấm "Chẩn đoán". Báo cáo đã được sao chép; chỉ chứa cấu trúc trang và số liệu, không có nội dung bài hay tên người.
+  - type: textarea
+    id: baocao
+    attributes:
+      label: Báo cáo chẩn đoán (dán vào đây)
+      render: json
+    validations: { required: true }
+  - type: input
+    id: trangweb
+    attributes:
+      label: Loại trang
+      placeholder: Bảng tin, trang cá nhân, Reels, nhóm...
+  - type: input
+    id: trinhduyet
+    attributes:
+      label: Trình duyệt và phiên bản
