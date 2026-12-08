@@ -17,7 +17,7 @@
 
 <section class="card">
   <div class="row">
-    <div><b>Chừa đường kiếm cho người đăng</b><p class="hint">Không xử lý bài có nhãn "Đủ điều kiện nhận tiền hoa hồng" của Facebook (thẻ sản phẩm, link trong caption). Bình luận spam vẫn bị xử lý.</p></div>
+    <div title="Bỏ qua bài có nhãn &quot;Đủ điều kiện nhận tiền hoa hồng&quot; của Facebook (thẻ sản phẩm, link trong caption). Bình luận spam vẫn bị xử lý."><b>Giữ bài có nhãn hoa hồng</b><p class="hint">Không xử lý bài đăng, chỉ lọc bình luận.</p></div>
     <label class="sw"><input type="checkbox" id="own"><i></i></label>
   </div>
 </section>
@@ -35,24 +35,24 @@
     <div class="seg" id="sens">
       <button data-v="light">Nhẹ</button><button data-v="normal">Vừa</button><button data-v="strong">Mạnh</button>
     </div>
-    <p class="hint">Nhẹ: ít ẩn nhầm nhất. Mạnh: bắt nhiều hơn nhưng dễ nhầm hơn.</p>
-    <button class="primary" id="cleanup">Xem trước &amp; dọn bằng Facebook</button>
-    <p class="hint">Hiện danh sách spam trên trang, bạn xác nhận rồi mới ẩn/chặn bằng chính menu của Facebook.</p>
+    <p class="hint">Nhẹ: ít nhầm. Mạnh: bắt nhiều hơn.</p>
+    <button class="primary" id="cleanup">Xem trước và dọn</button>
+    <p class="hint">Xem danh sách, xác nhận rồi mới ẩn.</p>
   </section>
 
   <section id="tab-auto" class="pane">
     <div class="row">
-      <div><b>Tự bấm "Ẩn bình luận" của Facebook</b><p class="hint">Đang tắt mặc định. Chỉ chạy khi bạn tự bật. Bình luận spam vẫn được ẩn tại chỗ dù tắt mục này.</p></div>
+      <div><b>Tự bấm "Ẩn bình luận"</b><p class="hint">Mặc định tắt. Spam vẫn bị làm mờ khi tắt.</p></div>
       <label class="sw"><input type="checkbox" id="auto"><i></i></label>
     </div>
-    <p class="hint warn">Cảnh báo: tính năng này bấm nút thay bạn trên Facebook, có thể vi phạm điều khoản của Facebook và khiến tài khoản bị hạn chế. Bạn tự chịu rủi ro.</p>
+    <p class="hint warn">Rủi ro: có thể vi phạm điều khoản Facebook và bị hạn chế tài khoản.</p>
     <div class="perk">
       <b>Ưu điểm khi bật</b>
-      <p>Việc ẩn do chính Facebook ghi nhận, không chỉ nằm trong trình duyệt này. Nhiều khả năng bình luận đó cũng được ẩn khi bạn lướt trên điện thoại hoặc máy khác (chưa được Facebook xác nhận chính thức, bạn nên tự thử). Người bình luận không được báo.</p>
+      <p>Facebook ghi nhận việc ẩn, có thể đồng bộ sang thiết bị khác (chưa xác nhận). Người bình luận không được báo.</p>
     </div>
     <div class="warn" id="auto-warn" hidden>
       <b>Cảnh báo rủi ro</b>
-      <p>Tự động bấm nút trên Facebook thay bạn có thể vi phạm điều khoản của Facebook và có nguy cơ khiến tài khoản bị hạn chế. Bạn tự chịu trách nhiệm khi bật. Mặc định tính năng này luôn tắt.</p>
+      <p>Có thể vi phạm điều khoản Facebook và khiến tài khoản bị hạn chế. Bạn tự chịu trách nhiệm.</p>
       <div class="btns"><button class="secondary" id="warn-cancel">Huỷ</button><button class="danger" id="warn-ok">Tôi hiểu, bật</button></div>
     </div>
     <div class="row col">
@@ -67,9 +67,9 @@
       <label class="between">Tối đa mỗi ngày <input type="number" id="autoPerDay" min="1" max="400"></label>
       <label class="between">Nghỉ giữa các lần, từ (giây) <input type="number" id="autoGapMin" min="3" max="120"></label>
       <label class="between">đến (giây) <input type="number" id="autoGapMax" min="3" max="300"></label>
-      <p class="hint">Chỉ chạy khi tab đang hiển thị và được chọn. Tự dừng 24 giờ nếu Facebook hiện cảnh báo hoặc xác minh.</p>
+      <p class="hint">Chỉ chạy khi tab đang mở. Tự dừng 24 giờ nếu Facebook cảnh báo.</p>
     </div>
-    <p class="hint">Tối đa 30 lần mỗi lần tải trang. Muốn hiện lại: bấm ⋯ trên bình luận đã ẩn và dùng tuỳ chọn của Facebook.</p>
+    <p class="hint">Tối đa 30 lần mỗi lần tải trang. Hiện lại: dùng menu ⋯ của Facebook.</p>
     <div class="between"><h2>Nhật ký</h2><button class="ghost" id="clearlog">Xoá nhật ký</button></div>
     <p class="hint low" id="auto-err" hidden></p>
     <ul id="autolog" class="list"></ul>
@@ -79,14 +79,14 @@
     <h2>Tên miền bạn đã dạy</h2>
     <ul id="domains" class="chips"></ul>
     <p class="hint" id="stats"></p>
-    <button class="secondary" id="share">Gửi đề xuất tên miền lên GitHub</button>
-    <p class="hint">Chỉ gửi tên miền (ẩn danh), không có nội dung bài hay tên người.</p>
+    <button class="secondary" id="share">Đề xuất tên miền lên GitHub</button>
+    <p class="hint">Chỉ gửi tên miền, ẩn danh.</p>
   </section>
 
   <section id="tab-adv" class="pane">
     <h2>Chẩn đoán</h2>
-    <button class="secondary" id="diag">Chẩn đoán: sao chép báo cáo và mở trang báo lỗi</button>
-    <p class="hint">Báo cáo chỉ chứa cấu trúc trang và số liệu, không có nội dung bài hay tên người.</p>
+    <button class="secondary" id="diag">Sao chép báo cáo lỗi</button>
+    <p class="hint">Không chứa nội dung bài hay tên người.</p>
     <h2>Nhập / xuất luật</h2>
     <div class="btns"><button class="secondary" id="export">Xuất</button><button class="secondary" id="import">Nhập</button></div>
     <textarea id="json" placeholder="Dán JSON để nhập, hoặc bấm Xuất"></textarea>
