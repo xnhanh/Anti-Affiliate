@@ -57,6 +57,15 @@ src/popup/           giao diện popup
 tests/               kiểm thử; tests/fixtures là HTML Facebook mẫu
 ```
 
+## Đóng góp bằng AI
+
+Bạn có thể dùng AI (Claude, Cursor, Copilot...) để viết giúp. Repo có sẵn `AGENTS.md` (quy tắc cho AI) và prompt mẫu trong `.github/prompts/`. Lưu ý:
+
+- AI hay viết dài và đôi khi sai. Hãy đọc lại diff, giữ PR nhỏ.
+- Phải tự chạy `npm test` và tự thử tiện ích trên Facebook thật. Đừng gửi code chưa thử.
+- Điền mục "Dùng AI" trong mẫu PR. Dùng AI không bị cấm, nhưng giấu thì bị từ chối.
+- CI tự chặn PR thêm quyền manifest, gọi mạng hoặc dùng `innerHTML` (`npm run check:safety`).
+
 ## Giấy phép
 
 Đóng góp mã được phát hành theo GPL-3.0 như toàn bộ dự án.

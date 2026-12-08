@@ -1,0 +1,5 @@
+---
+description: Quy tắc dự án Anti-Affiliate
+alwaysApply: true
+---
+Đọc và làm theo `AGENTS.md` ở thư mục gốc repo. Không thêm quyền manifest, không gọi mạng, không dùng innerHTML, luôn chạy `npm test`.
