@@ -1,97 +1,208 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><title>Anti-Affiliate</title>
-<link rel="stylesheet" href="popup.css"></head>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Anti-Affiliate</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
 <body>
-<header>
-  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8.3-8 9-4.8-.7-8-4.5-8-9V6l8-3zM9 12l2 2 4-4"/></svg></div>
-  <div class="ttl"><b>Anti-Affiliate</b><span id="state">Đang bảo vệ</span></div>
-  <label class="sw" title="Bật/tắt tiện ích"><input type="checkbox" id="enabled"><i></i></label>
-</header>
-<p class="hint warn" id="health-warn" hidden></p>
-
-<section class="stats">
-  <div><b id="s-auto">0</b><span>Đã tự ẩn</span></div>
-  <div><b id="s-dom">0</b><span>Tên miền đã dạy</span></div>
-  <div><b id="s-fp">0</b><span>Nội dung mẫu</span></div>
-</section>
-
-<section class="card">
-  <div class="row">
-    <div title="Bỏ qua bài có nhãn &quot;Đủ điều kiện nhận tiền hoa hồng&quot; của Facebook (thẻ sản phẩm, link trong caption). Bình luận spam vẫn bị xử lý."><b>Giữ bài có nhãn hoa hồng</b><p class="hint">Không xử lý bài đăng, chỉ lọc bình luận.</p></div>
-    <label class="sw"><input type="checkbox" id="own"><i></i></label>
-  </div>
-</section>
-
-<nav class="tabs" role="tablist">
-  <button data-tab="main" class="on">Chính</button>
-  <button data-tab="auto">Tự động ẩn</button>
-  <button data-tab="taught">Đã dạy</button>
-  <button data-tab="adv">Nâng cao</button>
-</nav>
-
-<main>
-  <section id="tab-main" class="pane on">
-    <h2>Độ nhạy</h2>
-    <div class="seg" id="sens">
-      <button data-v="light">Nhẹ</button><button data-v="normal">Vừa</button><button data-v="strong">Mạnh</button>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l8 3v6c0 4.5-3.2 8.3-8 9-4.8-.7-8-4.5-8-9V6l8-3z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="ttl">
+        <h1>Anti-Affiliate</h1>
+        <span id="state">Đang bảo vệ</span>
+      </div>
     </div>
-    <p class="hint">Nhẹ: ít nhầm. Mạnh: bắt nhiều hơn.</p>
-    <button class="primary" id="cleanup">Xem trước và dọn</button>
-    <p class="hint">Xem danh sách, xác nhận rồi mới ẩn.</p>
+    <label class="sw" title="Bật hoặc tắt tiện ích">
+      <input type="checkbox" id="enabled" aria-label="Bật hoặc tắt tiện ích">
+      <i></i>
+    </label>
+  </header>
+
+  <p class="banner warn" id="health-warn" hidden></p>
+
+  <section class="stats" aria-label="Thống kê">
+    <div class="stat">
+      <b id="s-auto">0</b>
+      <span>Đã tự ẩn</span>
+    </div>
+    <div class="stat">
+      <b id="s-dom">0</b>
+      <span>Tên miền</span>
+    </div>
+    <div class="stat">
+      <b id="s-fp">0</b>
+      <span>Mẫu nội dung</span>
+    </div>
   </section>
 
-  <section id="tab-auto" class="pane">
-    <div class="row">
-      <div><b>Tự bấm "Ẩn bình luận"</b><p class="hint">Mặc định tắt. Spam vẫn bị làm mờ khi tắt.</p></div>
-      <label class="sw"><input type="checkbox" id="auto"><i></i></label>
-    </div>
-    <p class="hint warn">Rủi ro: có thể vi phạm điều khoản Facebook và bị hạn chế tài khoản.</p>
-    <div class="perk">
-      <b>Ưu điểm khi bật</b>
-      <p>Facebook ghi nhận việc ẩn, có thể đồng bộ sang thiết bị khác (chưa xác nhận). Người bình luận không được báo.</p>
-    </div>
-    <div class="warn" id="auto-warn" hidden>
-      <b>Cảnh báo rủi ro</b>
-      <p>Có thể vi phạm điều khoản Facebook và khiến tài khoản bị hạn chế. Bạn tự chịu trách nhiệm.</p>
-      <div class="btns"><button class="secondary" id="warn-cancel">Huỷ</button><button class="danger" id="warn-ok">Tôi hiểu, bật</button></div>
-    </div>
-    <div class="row col">
-      <div class="between"><span>Ngưỡng điểm</span><b id="thr-v">85</b></div>
-      <input type="range" id="thr" min="60" max="100" step="1">
-      <p class="hint low" id="thr-low" hidden>Ngưỡng thấp dễ ẩn nhầm. Khuyên dùng từ 80 trở lên.</p>
-    </div>
-    <div class="row col">
-      <div class="between"><span>Giới hạn an toàn</span></div>
-      <label class="between">Tối đa mỗi phút <input type="number" id="autoPerMin" min="1" max="10"></label>
-      <label class="between">Tối đa mỗi giờ <input type="number" id="autoPerHour" min="1" max="120"></label>
-      <label class="between">Tối đa mỗi ngày <input type="number" id="autoPerDay" min="1" max="400"></label>
-      <label class="between">Nghỉ giữa các lần, từ (giây) <input type="number" id="autoGapMin" min="3" max="120"></label>
-      <label class="between">đến (giây) <input type="number" id="autoGapMax" min="3" max="300"></label>
-      <p class="hint">Chỉ chạy khi tab đang mở. Tự dừng 24 giờ nếu Facebook cảnh báo.</p>
-    </div>
-    <p class="hint">Tối đa 30 lần mỗi lần tải trang. Hiện lại: dùng menu ⋯ của Facebook.</p>
-    <div class="between"><h2>Nhật ký</h2><button class="ghost" id="clearlog">Xoá nhật ký</button></div>
-    <p class="hint low" id="auto-err" hidden></p>
-    <ul id="autolog" class="list"></ul>
-  </section>
+  <nav class="tabs" role="tablist" aria-label="Danh mục cài đặt">
+    <button type="button" data-tab="main" class="on">Chính</button>
+    <button type="button" data-tab="auto">Tự động ẩn</button>
+    <button type="button" data-tab="taught">Đã dạy</button>
+    <button type="button" data-tab="adv">Nâng cao</button>
+  </nav>
 
-  <section id="tab-taught" class="pane">
-    <h2>Tên miền bạn đã dạy</h2>
-    <ul id="domains" class="chips"></ul>
-    <p class="hint" id="stats"></p>
-    <button class="secondary" id="share">Đề xuất tên miền lên GitHub</button>
-    <p class="hint">Chỉ gửi tên miền, ẩn danh.</p>
-  </section>
+  <main>
+    <section id="tab-main" class="pane on">
+      <div class="card row">
+        <div class="row-text" title="Bỏ qua bài có nhãn &quot;Đủ điều kiện nhận tiền hoa hồng&quot; của Facebook (thẻ sản phẩm, link trong caption). Bình luận spam vẫn bị xử lý.">
+          <b>Giữ bài có nhãn hoa hồng</b>
+          <p class="hint">Không ẩn bài đăng, chỉ lọc bình luận.</p>
+        </div>
+        <label class="sw">
+          <input type="checkbox" id="own" aria-label="Giữ bài có nhãn hoa hồng">
+          <i></i>
+        </label>
+      </div>
 
-  <section id="tab-adv" class="pane">
-    <h2>Chẩn đoán</h2>
-    <button class="secondary" id="diag">Sao chép báo cáo lỗi</button>
-    <p class="hint">Không chứa nội dung bài hay tên người.</p>
-    <h2>Nhập / xuất luật</h2>
-    <div class="btns"><button class="secondary" id="export">Xuất</button><button class="secondary" id="import">Nhập</button></div>
-    <textarea id="json" placeholder="Dán JSON để nhập, hoặc bấm Xuất"></textarea>
-  </section>
-</main>
-<script src="../core/normalize.js"></script><script src="../core/scorer.js"></script>
-<script src="../core/learn.js"></script><script src="popup.js"></script>
-</body></html>
+      <div class="card">
+        <div class="card-head">
+          <h2>Độ nhạy lọc</h2>
+        </div>
+        <div class="seg" id="sens">
+          <button type="button" data-v="light">Nhẹ</button>
+          <button type="button" data-v="normal">Vừa</button>
+          <button type="button" data-v="strong">Mạnh</button>
+        </div>
+        <p class="hint">Nhẹ: ít nhầm. Mạnh: bắt nhiều hơn.</p>
+      </div>
+
+      <div class="action-block">
+        <button type="button" class="primary" id="cleanup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"/>
+            <path d="M7 12h10"/>
+            <path d="M10 18h4"/>
+          </svg>
+          <span>Xem trước và dọn</span>
+        </button>
+        <p class="hint center">Xem danh sách, xác nhận rồi mới ẩn.</p>
+      </div>
+    </section>
+
+    <section id="tab-auto" class="pane">
+      <div class="card row">
+        <div class="row-text" title="Mặc định tắt. Khi tắt, bình luận spam vẫn được làm mờ cục bộ.">
+          <b>Tự bấm "Ẩn bình luận"</b>
+          <p class="hint">Mặc định tắt. Spam vẫn bị làm mờ.</p>
+        </div>
+        <label class="sw">
+          <input type="checkbox" id="auto" aria-label="Tự bấm Ẩn bình luận">
+          <i></i>
+        </label>
+      </div>
+
+      <div class="alert warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <p>Rủi ro: có thể vi phạm điều khoản Facebook và bị hạn chế tài khoản.</p>
+      </div>
+
+      <div class="confirm-box" id="auto-warn" hidden>
+        <b>Cảnh báo rủi ro</b>
+        <p>Có thể vi phạm điều khoản Facebook và khiến tài khoản bị hạn chế. Bạn tự chịu trách nhiệm.</p>
+        <div class="btns">
+          <button type="button" class="secondary" id="warn-cancel">Huỷ</button>
+          <button type="button" class="danger" id="warn-ok">Tôi hiểu, bật</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <b>Ngưỡng điểm ẩn</b>
+          <span class="badge" id="thr-v">85</span>
+        </div>
+        <input type="range" id="thr" min="60" max="100" step="1" aria-label="Ngưỡng điểm tự động ẩn">
+        <p class="hint low" id="thr-low" hidden>Ngưỡng thấp dễ ẩn nhầm. Khuyên dùng từ 80 trở lên.</p>
+      </div>
+
+      <details class="card fold">
+        <summary>
+          <span>Giới hạn an toàn</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="fold-body">
+          <label class="field"><span>Tối đa mỗi phút</span><input type="number" id="autoPerMin" min="1" max="10"></label>
+          <label class="field"><span>Tối đa mỗi giờ</span><input type="number" id="autoPerHour" min="1" max="120"></label>
+          <label class="field"><span>Tối đa mỗi ngày</span><input type="number" id="autoPerDay" min="1" max="400"></label>
+          <label class="field"><span>Nghỉ tối thiểu (giây)</span><input type="number" id="autoGapMin" min="3" max="120"></label>
+          <label class="field"><span>Nghỉ tối đa (giây)</span><input type="number" id="autoGapMax" min="3" max="300"></label>
+          <p class="hint">Chỉ chạy khi tab mở. Tự dừng 24 giờ nếu Facebook cảnh báo. Tối đa 30 lần/lần tải trang.</p>
+        </div>
+      </details>
+
+      <details class="card fold">
+        <summary>
+          <span>Ưu điểm và cách hiện lại</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="fold-body">
+          <p class="hint">Facebook ghi nhận việc ẩn, có thể đồng bộ sang thiết bị khác (chưa xác nhận). Người bình luận không được báo.</p>
+          <p class="hint">Muốn hiện lại bình luận đã ẩn: dùng menu ba chấm của Facebook.</p>
+        </div>
+      </details>
+
+      <div class="card">
+        <div class="between">
+          <h2>Nhật ký gần đây</h2>
+          <button type="button" class="ghost" id="clearlog">Xoá nhật ký</button>
+        </div>
+        <p class="hint low" id="auto-err" hidden></p>
+        <ul id="autolog" class="list"></ul>
+      </div>
+    </section>
+
+    <section id="tab-taught" class="pane">
+      <div class="card">
+        <h2>Tên miền bạn đã dạy</h2>
+        <ul id="domains" class="chips"></ul>
+        <p class="hint" id="stats"></p>
+      </div>
+
+      <div class="action-block">
+        <button type="button" class="secondary" id="share">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+          <span>Đề xuất tên miền lên GitHub</span>
+        </button>
+        <p class="hint center">Chỉ gửi tên miền, ẩn danh.</p>
+      </div>
+    </section>
+
+    <section id="tab-adv" class="pane">
+      <div class="card">
+        <h2>Chẩn đoán lỗi</h2>
+        <p class="hint">Không chứa nội dung bài hay tên người.</p>
+        <button type="button" class="secondary mt" id="diag">Sao chép báo cáo lỗi</button>
+      </div>
+
+      <div class="card">
+        <h2>Nhập / xuất luật</h2>
+        <div class="btns mt">
+          <button type="button" class="secondary" id="export">Xuất</button>
+          <button type="button" class="secondary" id="import">Nhập</button>
+        </div>
+        <textarea id="json" placeholder="Dán JSON để nhập, hoặc bấm Xuất" aria-label="Dữ liệu luật JSON"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <script src="../core/normalize.js"></script>
+  <script src="../core/scorer.js"></script>
+  <script src="../core/learn.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
