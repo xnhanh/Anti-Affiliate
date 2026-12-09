@@ -9,7 +9,7 @@ if (perms !== JSON.stringify(['storage'])) errors.push('manifest: permissions ph
 for (const k of ['host_permissions', 'optional_permissions', 'optional_host_permissions', 'externally_connectable', 'web_accessible_resources'])
   if (m[k]) errors.push('manifest: không được thêm ' + k);
 const hosts = (m.content_scripts || []).flatMap(c => c.matches || []);
-for (const h of hosts) if (!/^https:\/\/(www|web|m)\.facebook\.com\/\*$/.test(h)) errors.push('manifest: matches ngoài Facebook: ' + h);
+for (const h of hosts) if (!/^https:\/\/(www|web|m)\.facebook\.com\/\*$/.test(h) && !/^https:\/\/(www|m)\.youtube\.com\/\*$/.test(h)) errors.push('manifest: matches ngoài Facebook/YouTube: ' + h);
 
 const banned = [
   [/\bXMLHttpRequest\b/, 'XMLHttpRequest'],

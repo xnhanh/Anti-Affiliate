@@ -48,6 +48,7 @@
     if (depth < 3) {
       const inner =
         (/(^|\.)facebook\.com$/.test(rawHost) && /^\/(l\.php|flx\/warn)/.test(u.pathname) && u.searchParams.get('u')) ||
+        (/(^|\.)youtube\.com$/.test(rawHost) && u.pathname === '/redirect' && u.searchParams.get('q')) ||
         (/(^|\.)google\.[a-z.]+$/.test(rawHost) && u.pathname === '/url' && (u.searchParams.get('q') || u.searchParams.get('url')));
       if (inner) return parseUrl(inner, depth + 1);
     }

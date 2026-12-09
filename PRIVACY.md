@@ -19,7 +19,7 @@ Bạn xoá nhật ký ngay trong popup, hoặc gỡ tiện ích để xoá toàn
 
 ## Trang tiện ích chạy trên
 
-Chỉ `facebook.com`, `web.facebook.com`, `m.facebook.com`. Tiện ích đọc nội dung hiển thị trên trang để chấm điểm spam, và việc này diễn ra hoàn toàn trên máy bạn. Nội dung đó không được lưu lại hay gửi đi.
+Chỉ `facebook.com`, `web.facebook.com`, `m.facebook.com`, `www.youtube.com`, `m.youtube.com` (chỉ bình luận). Tiện ích đọc nội dung hiển thị trên trang để chấm điểm spam, và việc này diễn ra hoàn toàn trên máy bạn. Nội dung đó không được lưu lại hay gửi đi.
 
 ## Dữ liệu gửi ra ngoài
 

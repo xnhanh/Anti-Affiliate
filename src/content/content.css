@@ -126,3 +126,8 @@ div[role="article"]:hover:not(:has(div[role="article"]:hover)) > .aa-teach, .aa-
 .aa-banner .aa-icon { width: 22px; height: 22px; flex: none; } .aa-banner .aa-icon svg { width: 13px; height: 13px; }
 .aa-banner-t { flex: 1; min-width: 0; font-weight: 600; }
 .aa-spamshown { outline: 1px dashed var(--aa-accent); outline-offset: -1px; border-radius: 8px; }
+
+/* YouTube: bình luận là thẻ tuỳ biến, thanh thông báo nằm ngay trong thẻ. */
+ytd-comment-view-model.aa-hidden > *:not(.aa-bar), ytd-comment-renderer.aa-hidden > *:not(.aa-bar) { display: none !important; }
+ytd-comment-view-model.aa-flag #content, ytd-comment-renderer.aa-flag #content { filter: blur(6px); }
+html[dark] { --aa-card: #272727; --aa-text: #f1f1f1; --aa-sub: #aaa; --aa-alt: #3a3a3a; --aa-alt-text: #f1f1f1; --aa-accent-bg: #3a2a1c; }
