@@ -7,19 +7,31 @@
   else root.AA = Object.assign(root.AA || {}, { YT: api });
 })(typeof self !== 'undefined' ? self : this, function () {
   const LIST = {
-    comment: ['ytd-comment-view-model', 'ytd-comment-renderer', 'yt-comment-view-model'],
-    text: ['#content-text', 'yt-attributed-string#content-text', '[id="content-text"]'],
+    // Tầng ổn định nhất trước; chỉ dùng tầng sau khi tầng trước không có kết quả.
+    comment: [['ytd-comment-view-model', 'ytd-comment-renderer', 'yt-comment-view-model'], ['ytd-comment-thread-renderer'], ['[class*="comment-view-model"]', '[class*="comment-renderer"]']],
+    text: ['#content-text', 'yt-attributed-string', '.yt-core-attributed-string', '[id="content-text"]'],
     author: ['#author-text', 'a#author-text', 'a[href^="/@"]']
   };
 
   function selector(key) { return LIST[key].join(', '); }
-  function comments(root) { return Array.from(root.querySelectorAll(selector('comment'))); }
+  function comments(root) {
+    for (const tier of LIST.comment) {
+      const found = Array.from(root.querySelectorAll(tier.join(', ')));
+      if (found.length) return found;
+    }
+    return [];
+  }
+  // Chữ bình luận: thử lần lượt từng selector, lấy cái đầu tiên có chữ.
+  function textNode(c) {
+    for (const sel of LIST.text) { const n = c.querySelector(sel); if (n && (n.textContent || '').trim()) return n; }
+    return null;
+  }
   function textOf(c) {
-    const n = c.querySelector(selector('text'));
+    const n = textNode(c);
     return n ? (n.innerText || n.textContent || '') : '';
   }
   function linksOf(c) {
-    const n = c.querySelector(selector('text'));
+    const n = textNode(c);
     return n ? Array.from(n.querySelectorAll('a[href]')).map((a) => a.href) : [];
   }
   function authorOf(c) {

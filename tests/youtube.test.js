@@ -53,3 +53,20 @@ test('manifest YouTube chỉ thêm host youtube.com, không thêm quyền', () =
   const yt = m.content_scripts.find((c) => c.matches.some((h) => h.includes('youtube')));
   assert.deepEqual(yt.matches, ['https://www.youtube.com/*', 'https://m.youtube.com/*']);
 });
+
+test('bình luận ghim kiểu Shorts (không có #content-text, chỉ yt-attributed-string) vẫn bị xử lý', async () => {
+  const html = '<body><ytd-comment-thread-renderer><div><a href="/@shop">@shop</a><span>đã ghim</span>' +
+    '<yt-attributed-string><span class="yt-core-attributed-string">nếu bạn chưa biết cách châm mực thì xem hết đoạn cuối nha\nMua ngay sản phẩm tại đây để ủng hộ mình nhé : <a href="https://s.shopee.vn/3B9dtoZqbG">https://s.shopee.vn/3B9dtoZqbG</a></span></yt-attributed-string></div></ytd-comment-thread-renderer></body>';
+  const dom = new JSDOM(html, { runScripts: 'outside-only' });
+  const w = dom.window;
+  Object.defineProperty(w.HTMLElement.prototype, 'innerText', { get() { return this.textContent; } });
+  w.chrome = {
+    runtime: { sendMessage: async () => rules, onMessage: { addListener() {} } },
+    storage: { local: { get: async () => ({ settings: { autoHideOn: true, autoHideThreshold: 50 } }), set: async () => {} }, onChanged: { addListener() {} } }
+  };
+  ['src/core/normalize.js', 'src/core/scorer.js', 'src/core/learn.js', 'src/content/youtube-selectors.js', 'src/content/youtube.js']
+    .forEach((f) => w.eval(read(f)));
+  await new Promise((r) => setTimeout(r, 700));
+  const c = w.document.querySelector('ytd-comment-thread-renderer');
+  assert.ok(c.classList.contains('aa-hidden'), 'class=' + c.className + ' score=' + c._aaScore);
+});
