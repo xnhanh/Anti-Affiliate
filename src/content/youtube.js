@@ -2,7 +2,7 @@
 (function () {
   const AA = self.AA;
   const YT = AA.YT;
-  const DEFAULTS = { enabled: true, sensitivity: 'normal' };
+  const DEFAULTS = { enabled: true, sensitivity: 'normal', autoHideOn: false, autoHideThreshold: 85 };
   let rules = null, settings = DEFAULTS, user = AA.emptyUser();
   let timer = null;
 
@@ -26,7 +26,8 @@
   function render(c, res) {
     clear(c);
     if (res.action === 'keep') return;
-    const hide = res.action === 'hide';
+    // YouTube không có "Ẩn bình luận" như Facebook: "tự động ẩn" ở đây là thu gọn tại chỗ, luôn có nút Hiện.
+    const hide = res.action === 'hide' || (settings.autoHideOn && res.score >= settings.autoHideThreshold);
     c.classList.add(hide ? 'aa-hidden' : 'aa-flag');
     const bar = el('div', 'aa-ui aa-bar aa-slim');
     const msg = el('div', 'aa-msg', hide ? 'Đã ẩn bình luận spam affiliate' : 'Có thể là spam affiliate (' + res.score + '/100)');
@@ -46,7 +47,9 @@
     if (c.dataset.aaKey === key) return; // YouTube tái dùng thẻ khi cuộn: chấm lại khi nội dung đổi
     c.dataset.aaKey = key;
     const item = { text, links, authorId: '', authorName: YT.authorOf(c) };
-    render(c, AA.analyze(item, rules, user, { sensitivity: settings.sensitivity }));
+    const res = AA.analyze(item, rules, user, { sensitivity: settings.sensitivity });
+    c._aaScore = res.score;
+    render(c, res);
   }
 
   function scan() {
@@ -59,6 +62,16 @@
     YT.comments(document).forEach((c) => { delete c.dataset.aaKey; delete c.dataset.aaState; clear(c); });
     scan();
   }
+
+  // Chẩn đoán cho popup: chỉ đếm, không chứa nội dung hay tên.
+  chrome.runtime.onMessage.addListener((msg, _s, send) => {
+    if (msg && msg.type === 'aa-diagnose') {
+      const cs = YT.comments(document);
+      send({ site: 'youtube', rules: !!rules, enabled: settings.enabled, comments: cs.length,
+        withText: cs.filter((c) => YT.textOf(c)).length, flagged: cs.filter((c) => c.querySelector(':scope > .aa-bar')).length,
+        health: YT.health(document).reason });
+    }
+  });
 
   async function init() {
     rules = await chrome.runtime.sendMessage({ type: 'getRules' });
