@@ -65,6 +65,7 @@
 
   // Chẩn đoán cho popup: chỉ đếm, không chứa nội dung hay tên.
   chrome.runtime.onMessage.addListener((msg, _s, send) => {
+    if (msg && msg.type === 'aa-cleanup') send({ site: 'youtube', note: 'Dọn bằng menu chỉ có trên Facebook' });
     if (msg && msg.type === 'aa-diagnose') {
       const cs = YT.comments(document);
       send({ site: 'youtube', rules: !!rules, enabled: settings.enabled, comments: cs.length,
