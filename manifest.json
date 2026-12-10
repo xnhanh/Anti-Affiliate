@@ -13,6 +13,13 @@
       "css": ["src/content/content.css"],
       "run_at": "document_idle"
     }
+    ,
+    {
+      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*"],
+      "js": ["src/core/normalize.js", "src/core/scorer.js", "src/core/learn.js", "src/content/youtube-selectors.js", "src/content/youtube.js"],
+      "css": ["src/content/content.css"],
+      "run_at": "document_idle"
+    }
   ],
   "action": { "default_title": "Anti-Affiliate", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }, "default_popup": "src/popup/popup.html" }
 }
