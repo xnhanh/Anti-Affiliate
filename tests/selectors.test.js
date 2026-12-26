@@ -50,3 +50,10 @@ test('trang không phải bảng tin không bị báo lỗi nhầm', () => {
   const doc = new JSDOM('<body><div dir="auto">x</div></body>').window.document;
   assert.equal(SEL.health(doc, { withText: 0 }).ok, true);
 });
+
+test('thẻ sản phẩm trên Reels: tìm được thẻ và khung, không ôm sang phần khác', () => {
+  const doc = load('reel-product-card.html');
+  assert.deepEqual(SEL.productCards(doc).map((a) => a.id), ['card-video', 'card-side', 'card-news']);
+  assert.equal(SEL.cardBox(doc.getElementById('card-video')).id, 'overlay-pad');
+  assert.equal(SEL.cardBox(doc.getElementById('card-side')).id, 'side-box');
+});

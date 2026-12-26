@@ -292,6 +292,7 @@
   function scan() {
     if (!rules || !settings.enabled) return;
     SEL.articles(document).forEach(process);
+    scanCards();
     scanLooseLinks();
     layoutBanners();
     checkHealth();
@@ -312,6 +313,20 @@
     if (reason === lastHealth) return;
     lastHealth = reason;
     try { chrome.storage.local.set({ health: reason === 'ok' ? null : { t: Date.now(), reason } }); } catch (e) { /* bỏ qua */ }
+  }
+
+  function isAffiliateLink(href) {
+    const p = AA.parseUrl(href);
+    return !!p && ((rules.affiliateDomains || []).some((d) => AA.hostMatches(p.host, d.host) && d.weight >= 40 && (!d.pathPrefix || p.path.startsWith(d.pathPrefix))) ||
+      (rules.affiliateParams || []).some((k) => k in p.params));
+  }
+
+  // Thẻ sản phẩm affiliate trên Reels: chỉ ẩn thẻ, giữ nguyên video và bài.
+  // Tính lại mỗi lần quét vì Facebook có thể dùng lại phần tử cũ khi chuyển Reel; đánh dấu bằng data-* vì React hay ghi đè class.
+  function scanCards() {
+    const boxes = new Set(SEL.productCards(document).filter((a) => isAffiliateLink(a.href)).map((a) => SEL.cardBox(a)));
+    document.querySelectorAll('[data-aa-card]').forEach((n) => { if (!boxes.has(n)) delete n.dataset.aaCard; });
+    boxes.forEach((n) => { if (!n.dataset.aaCard) n.dataset.aaCard = '1'; });
   }
 
   // Dự phòng: link affiliate nằm ngoài khung bài/bình luận (cấu trúc bình luận Reels có thể khác).
@@ -340,6 +355,7 @@
   }
 
   function resetAll() {
+    document.querySelectorAll('[data-aa-card]').forEach((n) => { delete n.dataset.aaCard; });
     document.querySelectorAll(ART_OR_LOOSE).forEach((a) => {
       delete a.dataset.aaKey; delete a.dataset.aaState; delete a.dataset.aaFlagged; delete a.dataset.aaKind; clearUi(a);
     });

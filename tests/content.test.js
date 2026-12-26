@@ -29,3 +29,18 @@ test('content script làm mờ/ẩn bình luận affiliate và giữ bình luậ
   assert.equal(comments[0].dataset.aaHid, '1');
   assert.ok(!comments[1].dataset.aaHid);
 });
+
+test('ẩn thẻ sản phẩm affiliate trên Reels, giữ video, tác giả và link thường', async () => {
+  const { doc } = await run('reel-product-card.html');
+  assert.deepEqual(Array.from(doc.querySelectorAll('[data-aa-card]')).map((n) => n.id), ['overlay-pad', 'side-box']);
+  assert.ok(!doc.querySelector('[data-aa-card] video, [data-aa-card] #author'));
+});
+
+test('Facebook dùng lại phần tử cho link thường thì thẻ hiện lại', async () => {
+  const { doc } = await run('reel-product-card.html');
+  doc.getElementById('card-side').href = 'https://vi.wikipedia.org/';
+  doc.getElementById('side').append(doc.createElement('p'));
+  await new Promise((r) => setTimeout(r, 500));
+  assert.ok(!doc.getElementById('side-box').dataset.aaCard);
+  assert.equal(doc.getElementById('overlay-pad').dataset.aaCard, '1');
+});
