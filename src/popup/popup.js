@@ -126,7 +126,7 @@ async function sendToTab(msg) {
 }
 $('cleanup').onclick = async () => {
   try { await sendToTab({ type: 'aa-cleanup' }); window.close(); }
-  catch (e) { $('cleanup').textContent = 'Hãy mở trang Facebook rồi thử lại'; }
+  catch (e) { $('cleanup').textContent = 'Hãy mở Facebook hoặc YouTube, tải lại trang (F5) rồi thử lại'; }
 };
 $('diag').onclick = async () => {
   try {
@@ -136,7 +136,7 @@ $('diag').onclick = async () => {
     document.execCommand('copy');
     $('diag').textContent = 'Đã sao chép. Dán vào trang báo lỗi vừa mở';
     chrome.tabs.create({ url: 'https://github.com/' + REPO + '/issues/new?template=bao-loi-nhan-dien.yml' });
-  } catch (e) { $('diag').textContent = 'Hãy mở trang Facebook rồi thử lại'; }
+  } catch (e) { $('diag').textContent = 'Hãy mở Facebook hoặc YouTube, tải lại trang (F5) rồi thử lại'; }
 };
 $('export').onclick = () => { $('json').value = JSON.stringify(user); };
 $('import').onclick = () => {
