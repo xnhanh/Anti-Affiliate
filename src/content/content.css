@@ -79,7 +79,7 @@ div[role="article"]:hover:not(:has(div[role="article"]:hover)) > .aa-teach, .aa-
   font: 600 13px system-ui, sans-serif; color: var(--aa-text); white-space: nowrap;
 }
 .aa-mitem:hover { background: var(--aa-accent-bg); color: var(--aa-accent); }
-.aa-collapsed { display: none !important; }
+.aa-collapsed, [data-aa-card] { display: none !important; }
 .aa-collapsing { overflow: hidden; opacity: 0; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important;
   transition: max-height .26s ease, opacity .2s ease, margin .26s ease, padding .26s ease; pointer-events: none; }
 .aa-reveal { animation: aa-in .25s ease-out; }

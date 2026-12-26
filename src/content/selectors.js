@@ -13,6 +13,7 @@
     moreButton: ['[role="button"][aria-haspopup]', '[aria-haspopup="menu"]', '[role="button"][aria-label]'],
     menuItem: ['[role="menuitem"]', '[role="menu"] [role="button"]'],
     dialog: ['[role="dialog"], [role="alertdialog"]'],
+    cardLink: ['a[href][target="_blank"]'],
     looseBox: ['li', '[aria-label*="luận"], [aria-label*="omment"]']
   };
 
@@ -39,6 +40,25 @@
   function dialog(root) { return root.querySelector(joined('dialog')); }
   function closestArticle(n) { return n.closest(joined('article')); }
 
+  // Thẻ sản phẩm Facebook gắn vào Reels/video (đè trên video và ở cột phải): link ra ngoài có ảnh và ít chữ, không thuộc bài/bình luận nào.
+  function productCards(root) {
+    return first(root, 'cardLink').filter((a) => !closestArticle(a) && a.querySelector('img, image') &&
+      a.textContent.trim() && a.textContent.length <= 300);
+  }
+
+  // Khung bao quanh thẻ (kèm đường kẻ, khoảng đệm): leo lên khi khung cha không chứa gì khác ngoài thẻ.
+  function cardBox(a) {
+    const text = a.textContent.trim();
+    let box = a;
+    for (let i = 0; i < 4; i++) {
+      const p = box.parentElement;
+      if (!p || p === a.ownerDocument.body || p.textContent.trim() !== text) break;
+      if (Array.from(p.querySelectorAll('a, button, video, input, [role="button"], [role="article"]')).some((n) => n !== a && !a.contains(n))) break;
+      box = p;
+    }
+    return box;
+  }
+
   // Nút "⋯": ưu tiên có aria-haspopup (cấu trúc), sau đó mới xét chữ trên nhãn.
   function moreButton(candidates) {
     const label = (b) => b.getAttribute('aria-label') || '';
@@ -60,5 +80,5 @@
     return { ok: true, reason: 'ok' };
   }
 
-  return { LIST, LABEL, articles, isArticle, closestArticle, textNodes, menuItems, dialog, moreButton, moreCandidates, health, first };
+  return { LIST, LABEL, articles, isArticle, closestArticle, textNodes, menuItems, dialog, productCards, cardBox, moreButton, moreCandidates, health, first };
 });
