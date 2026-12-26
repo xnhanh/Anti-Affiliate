@@ -113,3 +113,19 @@ test('nhận diện nhãn hoa hồng của Facebook', () => {
   assert.ok(S.hasCommissionLabel('Eligible to earn commission'));
   assert.ok(!S.hasCommissionLabel('mua ngay nhé'));
 });
+
+test('link Masoffer (go.masoffer.net) và Accesstrade (click.accesstrade.vn) được nhận ra', () => {
+  for (const u of ['https://go.masoffer.net/v1/abc/xyz', 'https://click.accesstrade.vn/deep_link/123?url=x']) {
+    const r = act('Mua đi mọi người ' + u);
+    assert.ok(r.reasons.some((x) => x.includes('tiếp thị liên kết')), u);
+  }
+});
+
+test('câu mồi "link đầu bình luận", "cmt 1", "để lại sdt" được chấm điểm', () => {
+  assert.ok(act('Hàng đẹp lắm, link đầu bình luận nha').score > 0);
+  assert.ok(act('Muốn mua thì cmt 1 hoặc để lại sdt nhé').score > 0);
+});
+
+test('chỉ có câu mồi, không có link, không bị ẩn', () => {
+  assert.equal(act('Ai cần thì cmt 1 mình gửi tài liệu').action, 'keep');
+});
